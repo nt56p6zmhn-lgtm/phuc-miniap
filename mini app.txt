@@ -1,0 +1,2384 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP PRO Bot - Ultra Luxury Administration System</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN for beautiful analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        premium: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            200: '#ddd6fe',
+                            300: '#c4b5fd',
+                            400: '#a78bfa',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            800: '#5b21b6',
+                            900: '#4c1d95',
+                            950: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom Premium Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6366f1;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .gradient-border-glow {
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.15);
+        }
+        .chat-glow {
+            box-shadow: inset 0 0 15px rgba(99, 102, 241, 0.05);
+        }
+    </style>
+</head>
+<body class="h-full overflow-hidden flex flex-col antialiased bg-slate-950 text-slate-100">
+
+    <!-- Notification Toast System -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 pointer-events-none max-w-sm w-full"></div>
+
+    <!-- MAIN APP STRUCTURE -->
+    <div class="flex h-full overflow-hidden relative">
+        
+        <!-- SIDEBAR - Backdrop Drawer for mobile -->
+        <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-950/80 z-20 hidden md:hidden transition-opacity duration-300" onclick="toggleMobileSidebar()"></div>
+        
+        <aside class="w-80 glass-panel border-r border-slate-800/80 flex flex-col z-30 shrink-0 fixed inset-y-0 left-0 -translate-x-full md:translate-x-0 md:relative transition-transform duration-300 ease-in-out" id="sidebar-container">
+            <!-- Sidebar Header Brand -->
+            <div class="h-20 flex items-center px-6 gap-3 border-b border-slate-800/60 shrink-0 justify-between md:justify-start">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+                        <i class="fa-solid fa-robot text-lg animate-bounce"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-sm font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-200 to-indigo-200 bg-clip-text text-transparent">VIP PREMIUM BOT</h1>
+                        <span class="text-[10px] text-indigo-400 font-bold uppercase tracking-wider block">Hệ Thống Quản Trị v18.6</span>
+                    </div>
+                </div>
+                <!-- Close Button on Mobile -->
+                <button class="md:hidden text-slate-400 hover:text-white" onclick="toggleMobileSidebar()">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 overflow-y-auto px-4 py-6 space-y-1.5" id="sidebar-nav">
+                <button onclick="switchTab('overview')" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 bg-indigo-600/15 text-indigo-300 border border-indigo-500/20 shadow-sm" data-tab="overview">
+                    <i class="fa-solid fa-chart-line text-lg w-5"></i>
+                    Tổng quan hệ thống
+                </button>
+                <button onclick="switchTab('users')" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 transition-all duration-200 border border-transparent" data-tab="users">
+                    <i class="fa-solid fa-users text-lg w-5"></i>
+                    Thành viên & Đại lý
+                </button>
+                <button onclick="switchTab('packages')" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 transition-all duration-200 border border-transparent" data-tab="packages">
+                    <i class="fa-solid fa-cubes text-lg w-5"></i>
+                    Gói cước & Giá sỉ
+                </button>
+                <button onclick="switchTab('keys')" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 transition-all duration-200 border border-transparent" data-tab="keys">
+                    <i class="fa-solid fa-key text-lg w-5"></i>
+                    Quản lý Kho Key
+                </button>
+                <button onclick="switchTab('orders')" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 transition-all duration-200 border border-transparent relative" data-tab="orders">
+                    <i class="fa-solid fa-receipt text-lg w-5"></i>
+                    Đơn hàng chờ duyệt
+                    <span id="order-badge-count" class="ml-auto bg-rose-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-lg shadow-rose-500/30">0</span>
+                </button>
+                <button onclick="switchTab('vietqr')" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 transition-all duration-200 border border-transparent" data-tab="vietqr">
+                    <i class="fa-solid fa-qrcode text-lg w-5"></i>
+                    Hóa Đơn VietQR Auto
+                </button>
+                <button onclick="switchTab('admins')" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 transition-all duration-200 border border-transparent" data-tab="admins">
+                    <i class="fa-solid fa-user-shield text-lg w-5 text-amber-400"></i>
+                    Ban Quản Trị (Admins)
+                </button>
+                <button onclick="switchTab('settings')" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 transition-all duration-200 border border-transparent" data-tab="settings">
+                    <i class="fa-solid fa-sliders text-lg w-5"></i>
+                    Cấu hình & Bảo trì
+                </button>
+            </nav>
+
+            <!-- Sidebar Footer Connection Info -->
+            <div class="p-4 border-t border-slate-800/60 space-y-3 shrink-0">
+                <div class="flex items-center gap-3 px-2">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <span class="text-xs text-slate-400">Trạng thái Bot: <b class="text-emerald-400 font-bold">ONLINE</b></span>
+                </div>
+                <div class="p-3 bg-slate-900/60 rounded-xl border border-slate-800/40">
+                    <div class="text-[10px] text-slate-500 font-bold tracking-wider uppercase">ADMIN CHÍNH ROOT</div>
+                    <div class="text-xs font-semibold text-slate-300 mt-0.5" id="sidebar-admin-name-field">NGUYỄN THỊ NHUNG</div>
+                    <div class="text-[11px] text-indigo-400 font-mono mt-1" id="sidebar-admin-id-field">ID: 6476569159</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN AREA -->
+        <main class="flex-1 overflow-hidden flex flex-col bg-slate-950 w-full" id="main-admin-panel">
+            <!-- HEADER -->
+            <header class="h-20 border-b border-slate-800/60 px-4 md:px-6 flex items-center justify-between shrink-0 glass-panel z-10 gap-3">
+                <!-- Left Header: Hamburger for Mobile + Command Terminal -->
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <button id="mobile-menu-btn" class="md:hidden text-slate-300 text-lg hover:text-indigo-400 p-2 rounded-lg bg-slate-900 border border-slate-800" onclick="toggleMobileSidebar()">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <!-- Command Exec / Terminal console -->
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-slate-400 flex-1 max-w-lg min-w-[120px]">
+                        <span class="text-[11px] font-mono text-indigo-400 font-bold hidden sm:inline">Lệnh:</span>
+                        <input type="text" id="terminal-cmd-input" placeholder="Nhập lệnh (/help để xem danh sách)..." class="bg-transparent border-none text-xs outline-none text-slate-200 placeholder:text-slate-600 w-full font-mono" onkeypress="handleTerminalKeyPress(event)">
+                        <button onclick="executeTerminalCommand()" class="text-[10px] bg-indigo-600 hover:bg-indigo-700 text-white px-2 py-1 rounded-lg font-bold font-mono transition shrink-0">CHẠY</button>
+                    </div>
+                </div>
+
+                <!-- Right Header: User Actions + Simulated Mode -->
+                <div class="flex items-center gap-3 shrink-0">
+                    <!-- Client User Sandbox switch -->
+                    <button onclick="toggleSandboxClientMode()" class="px-3 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-[11px] font-bold rounded-xl flex items-center gap-2 shadow-lg shadow-indigo-950/40 transition">
+                        <i class="fa-solid fa-gamepad animate-pulse text-indigo-300"></i>
+                        <span class="hidden lg:inline">Giả lập Màn hình Khách (/start)</span>
+                        <span class="lg:hidden">Sandbox</span>
+                    </button>
+
+                    <!-- Maintenance State indicator -->
+                    <div class="hidden sm:flex items-center gap-2 px-3 py-2 rounded-full border bg-slate-900/85 border-slate-800" id="maint-status-indicator">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span class="text-[11px] font-semibold text-slate-300">Hoạt động chuẩn</span>
+                    </div>
+
+                    <!-- Header Admin Info -->
+                    <div class="flex items-center gap-2.5 border-l border-slate-800 pl-3">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-extrabold text-sm shadow-md shadow-indigo-900/40">
+                            AD
+                        </div>
+                        <div class="hidden xl:block text-left">
+                            <div class="text-xs font-bold text-slate-200" id="header-admin-name">Nguyễn Thị Nhung</div>
+                            <div class="text-[10px] text-slate-500 font-mono" id="header-admin-id">6476569159 (ROOT)</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- TABS CONTAINER -->
+            <div class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6" id="main-content">
+                
+                <!-- TAB: OVERVIEW -->
+                <section id="tab-overview" class="space-y-6">
+                    <!-- Statistics Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Revenue Card -->
+                        <div class="glass-panel p-5 rounded-2xl relative overflow-hidden group hover:border-indigo-500/30 transition-all duration-300">
+                            <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition duration-300">
+                                <i class="fa-solid fa-wallet text-7xl text-indigo-400"></i>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-slate-400 font-bold uppercase tracking-wider">Tổng doanh thu ví</span>
+                                <span class="p-1 rounded-lg bg-emerald-500/10 text-emerald-400 text-[10px] font-extrabold font-mono">
+                                    <i class="fa-solid fa-arrow-up mr-0.5"></i> TỐT
+                                </span>
+                            </div>
+                            <h2 class="text-xl md:text-2xl font-extrabold mt-3 tracking-tight font-mono text-white" id="stat-revenue">0 đ</h2>
+                            <p class="text-[10px] text-slate-500 mt-1">Từ tất cả giao dịch nạp tiền</p>
+                        </div>
+
+                        <!-- Active Users Card -->
+                        <div class="glass-panel p-5 rounded-2xl relative overflow-hidden group hover:border-indigo-500/30 transition-all duration-300">
+                            <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition duration-300">
+                                <i class="fa-solid fa-users text-7xl text-indigo-400"></i>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-slate-400 font-bold uppercase tracking-wider">Tổng thành viên</span>
+                                <span class="p-1 rounded-lg bg-indigo-500/10 text-indigo-400 text-[10px] font-bold">Bot Users</span>
+                            </div>
+                            <h2 class="text-xl md:text-2xl font-extrabold mt-3 tracking-tight font-mono text-white" id="stat-users">0</h2>
+                            <p class="text-[10px] text-slate-500 mt-1" id="stat-sellers-count">0 Đại lý (Sellers) liên kết</p>
+                        </div>
+
+                        <!-- Key Stock Card -->
+                        <div class="glass-panel p-5 rounded-2xl relative overflow-hidden group hover:border-indigo-500/30 transition-all duration-300">
+                            <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition duration-300">
+                                <i class="fa-solid fa-key text-7xl text-indigo-400"></i>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-slate-400 font-bold uppercase tracking-wider">Mã Key Trong Kho</span>
+                                <span class="p-1 rounded-lg bg-amber-500/10 text-amber-400 text-[10px] font-bold">Khả dụng</span>
+                            </div>
+                            <h2 class="text-xl md:text-2xl font-extrabold mt-3 tracking-tight font-mono text-white" id="stat-keys">0</h2>
+                            <p class="text-[10px] text-slate-500 mt-1">Gói Hack &amp; VIP Service</p>
+                        </div>
+
+                        <!-- Pending Orders Card -->
+                        <div class="glass-panel p-5 rounded-2xl relative overflow-hidden group hover:border-indigo-500/30 transition-all duration-300">
+                            <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition duration-300">
+                                <i class="fa-solid fa-clock text-7xl text-indigo-400"></i>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-slate-400 font-bold uppercase tracking-wider">Đơn Chờ Phê Duyệt</span>
+                                <span class="p-1 rounded-lg bg-rose-500/10 text-rose-400 text-[10px] font-bold" id="pending-orders-badge">0</span>
+                            </div>
+                            <h2 class="text-xl md:text-2xl font-extrabold mt-3 tracking-tight font-mono text-white" id="stat-pending">0 đơn</h2>
+                            <p class="text-[10px] text-slate-500 mt-1">Yêu cầu nạp game vật phẩm</p>
+                        </div>
+                    </div>
+
+                    <!-- Charts & Settings Fast Setup Row -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Chart Container -->
+                        <div class="glass-panel p-5 rounded-2xl lg:col-span-2 space-y-4">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <div>
+                                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Biểu đồ biến động doanh thu</h3>
+                                    <p class="text-[11px] text-slate-500">Mô phỏng lưu lượng nạp tiền qua hệ thống VietQR</p>
+                                </div>
+                                <select class="bg-slate-900 border border-slate-800 text-slate-300 text-[10px] rounded-lg px-2 py-1 font-bold">
+                                    <option>7 ngày gần đây</option>
+                                    <option>30 ngày gần đây</option>
+                                </select>
+                            </div>
+                            <div class="h-60 flex items-center justify-center">
+                                <canvas id="chartRevenue" class="w-full h-full"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Control Center Panel -->
+                        <div class="glass-panel p-5 rounded-2xl flex flex-col justify-between space-y-4">
+                            <div class="space-y-3">
+                                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300"><i class="fa-solid fa-bolt mr-1 text-indigo-400"></i>Bảng điều hướng nhanh</h3>
+                                <p class="text-[11px] text-slate-500">Điều chỉnh nhanh chế độ và kiểm soát tài khoản liên kết</p>
+                                
+                                <div class="space-y-2.5 pt-2">
+                                    <!-- Toggle Maintenance -->
+                                    <div class="flex items-center justify-between p-3 bg-slate-900/60 rounded-xl border border-slate-800/60">
+                                        <div>
+                                            <div class="text-[11px] font-bold text-slate-200">Bảo trì hệ thống</div>
+                                            <div class="text-[9px] text-slate-500">Người dùng không thể mua dịch vụ</div>
+                                        </div>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" id="maintenance-toggle" class="sr-only peer" onchange="toggleMaintenance()">
+                                            <div class="w-9 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-400 after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600 peer-checked:after:bg-white"></div>
+                                        </label>
+                                    </div>
+
+                                    <!-- Bank display widget -->
+                                    <div class="p-3 bg-slate-900/60 rounded-xl border border-slate-800/60 space-y-1.5">
+                                        <div class="text-[10px] font-bold text-indigo-400 uppercase tracking-wider">VietQR Liên kết gốc</div>
+                                        <div class="text-[10px] font-mono text-slate-400 space-y-0.5">
+                                            <div id="quick-bank-name">Bank: Bac A Bank (BIN: 970409)</div>
+                                            <div id="quick-bank-no">STK: 690001060005345</div>
+                                            <div id="quick-bank-holder">HOLDER: NGUYEN THI NHUNG</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button onclick="switchTab('vietqr')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white font-extrabold text-[11px] transition duration-200 uppercase tracking-wider font-mono shadow-md shadow-indigo-950">
+                                <i class="fa-solid fa-qrcode mr-1"></i> Tạo Hóa Đơn Mẫu
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Realtime Console Log Terminal -->
+                    <div class="glass-panel rounded-2xl overflow-hidden border border-slate-800/80">
+                        <div class="bg-slate-900 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Bot Console Logs / Sự kiện hệ thống</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <button onclick="clearConsoleLogs()" class="text-slate-500 hover:text-slate-300 text-[11px] transition-colors">
+                                    <i class="fa-solid fa-trash-can mr-1"></i> Xóa
+                                </button>
+                                <button onclick="triggerSimulateLog()" class="px-2.5 py-1 text-[10px] bg-slate-800 hover:bg-slate-750 text-indigo-400 font-bold rounded-lg transition border border-slate-700/50">
+                                    <i class="fa-solid fa-plus mr-1"></i> Giả lập log
+                                </button>
+                            </div>
+                        </div>
+                        <div class="p-4 bg-slate-950 font-mono text-xs text-slate-400 h-48 overflow-y-auto space-y-1" id="live-console-logs">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: USERS -->
+                <section id="tab-users" class="space-y-6 hidden">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-sm font-extrabold uppercase text-slate-200 tracking-wider">Danh Sách Thành Viên &amp; Đại Lý</h3>
+                            <p class="text-[11px] text-slate-500">Quản lý cấp bậc tiêu dùng, số dư ví tài khoản, phân quyền Seller</p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button onclick="openAddAdminModalDirect()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition uppercase tracking-wider">
+                                <i class="fa-solid fa-user-shield mr-1"></i> + Bổ nhiệm Admin
+                            </button>
+                            <button onclick="openAddUserModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition uppercase tracking-wider">
+                                <i class="fa-solid fa-user-plus mr-1"></i> + Tạo thành viên
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- User Directory Statistics -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Đại lý / Sellers</span>
+                                <div class="text-lg font-bold text-white font-mono" id="count-sellers">0</div>
+                            </div>
+                            <span class="p-2 rounded-lg bg-indigo-500/10 text-indigo-400 text-sm"><i class="fa-solid fa-crown"></i></span>
+                        </div>
+                        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Bị khóa / Banned</span>
+                                <div class="text-lg font-bold text-white font-mono" id="count-locked">0</div>
+                            </div>
+                            <span class="p-2 rounded-lg bg-rose-500/10 text-rose-400 text-sm"><i class="fa-solid fa-ban"></i></span>
+                        </div>
+                        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Tổng tích lũy nạp</span>
+                                <div class="text-lg font-bold text-white font-mono" id="count-total-dep">0</div>
+                            </div>
+                            <span class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 text-sm"><i class="fa-solid fa-coins"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- User List Table -->
+                    <div class="glass-panel rounded-2xl overflow-hidden border border-slate-800/80">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-900/70 border-b border-slate-800 text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                                        <th class="p-4">Thành viên</th>
+                                        <th class="p-4">Telegram ID</th>
+                                        <th class="p-4">Quyền hạn</th>
+                                        <th class="p-4">Số dư ví</th>
+                                        <th class="p-4">Tích lũy nạp</th>
+                                        <th class="p-4">Ngày đăng ký</th>
+                                        <th class="p-4 text-right">Hành động</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table-rows" class="text-xs divide-y divide-slate-800/50">
+                                    <!-- Loaded Dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: PACKAGES -->
+                <section id="tab-packages" class="space-y-6 hidden">
+                    <div>
+                        <h3 class="text-sm font-extrabold uppercase text-slate-200 tracking-wider">Gói Cước Dịch Vụ &amp; Giá Bán Sỉ</h3>
+                        <p class="text-[11px] text-slate-500">Cấu hình giá bán lẻ toàn hệ thống, áp dụng bảng giá sỉ chiết khấu đặc quyền cho từng Đại lý (Seller)</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                        <!-- Left Layout: Retail packages -->
+                        <div class="xl:col-span-2 space-y-4">
+                            <div class="bg-slate-900/70 px-4 py-2.5 border border-slate-800 flex items-center justify-between rounded-xl flex-wrap gap-2">
+                                <span class="text-xs font-bold text-slate-300">Bảng gói cước hiện tại</span>
+                                <div class="flex gap-1.5">
+                                    <button onclick="filterPackages('ALL')" class="pkg-filter-btn px-2.5 py-1 bg-indigo-600 text-white rounded-lg text-[10px] font-bold" data-cat="ALL">Tất cả</button>
+                                    <button onclick="filterPackages('MENU_HACK')" class="pkg-filter-btn px-2.5 py-1 bg-slate-800 text-slate-400 hover:text-white rounded-lg text-[10px] font-bold" data-cat="MENU_HACK">Menu Hack</button>
+                                    <button onclick="filterPackages('NAP_THE')" class="pkg-filter-btn px-2.5 py-1 bg-slate-800 text-slate-400 hover:text-white rounded-lg text-[10px] font-bold" data-cat="NAP_THE">Nạp Game</button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="packages-cards-container">
+                                <!-- Loaded dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Right Layout: Wholesale settings form -->
+                        <div class="glass-panel p-5 rounded-2xl space-y-4 h-fit">
+                            <div class="flex items-center gap-2 text-indigo-400">
+                                <i class="fa-solid fa-tags"></i>
+                                <h4 class="text-xs font-bold uppercase tracking-wider">Cấu hình giá sỉ riêng lẻ (/setgia)</h4>
+                            </div>
+                            <p class="text-[11px] text-slate-500">Giảm giá sản phẩm đặc quyền cho các đại lý hoạt động trên hệ thống Bot.</p>
+
+                            <div class="space-y-3 pt-2">
+                                <div>
+                                    <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1">Chọn Đại lý (Seller)</label>
+                                    <select id="setgia-user" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+                                        <!-- Loaded dynamically -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1">Chọn Gói sản phẩm</label>
+                                    <select id="setgia-package" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+                                        <!-- Loaded dynamically -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1">Giá bán chiết khấu riêng (đ)</label>
+                                    <input type="number" id="setgia-price" placeholder="Ví dụ: 35000" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 font-mono">
+                                </div>
+
+                                <button onclick="saveSetGia()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition mt-2 uppercase tracking-wider">
+                                    Thiết lập giá sỉ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: KEYS -->
+                <section id="tab-keys" class="space-y-6 hidden">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-sm font-extrabold uppercase text-slate-200 tracking-wider">Quản lý kho Key Bản Quyền</h3>
+                            <p class="text-[11px] text-slate-500">Nhập Key số lượng lớn, tra cứu tình trạng phân phối, mã kích hoạt của sản phẩm</p>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-400 font-medium">Key chưa kích hoạt: <b class="text-emerald-400 font-mono" id="unused-key-count">0</b></span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Form Key Bulk Import -->
+                        <div class="glass-panel p-5 rounded-2xl space-y-4 h-fit">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-400">Nhập danh sách mã Key</h4>
+                            <p class="text-[10px] text-slate-500 leading-relaxed">
+                                Nhập các chuỗi Key chuẩn phân chia theo định dạng mẫu:<br>
+                                <code class="text-indigo-300 font-mono">IDGói|MãKey</code> (Mỗi Key viết trên 1 dòng).
+                            </p>
+
+                            <div class="space-y-3.5">
+                                <textarea id="bulk-keys-input" rows="7" placeholder="PX_DRIP_ADR_1D|KEY-VIP-XXXX-YYYY&#10;MIGUL_PRO_30D|MIGUL-VIP-ZZZZ-WWWW" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500 outline-none leading-relaxed"></textarea>
+                                <button onclick="importBulkKeys()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition uppercase tracking-wider">
+                                    Nạp Key vào kho
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Table Key view -->
+                        <div class="glass-panel rounded-2xl overflow-hidden border border-slate-800/80 lg:col-span-2 flex flex-col">
+                            <div class="bg-slate-900/60 px-4 py-2.5 border-b border-slate-800 flex items-center justify-between flex-wrap gap-2 shrink-0">
+                                <span class="text-xs font-bold text-slate-300">Nhật ký xuất kho &amp; Trạng thái key</span>
+                                <div class="flex gap-1">
+                                    <button onclick="filterKeyStatus('ALL')" class="key-filter-btn px-2 py-0.5 rounded text-[10px] bg-indigo-600 text-white font-bold" data-status="ALL">Tất cả</button>
+                                    <button onclick="filterKeyStatus('unused')" class="key-filter-btn px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-400 hover:text-white" data-status="unused">Chưa dùng</button>
+                                    <button onclick="filterKeyStatus('used')" class="key-filter-btn px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-400 hover:text-white" data-status="used">Đã dùng</button>
+                                </div>
+                            </div>
+
+                            <div class="overflow-x-auto flex-1 max-h-96">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-900/40 border-b border-slate-800 text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                                            <th class="p-3.5">Gói dịch vụ</th>
+                                            <th class="p-3.5">Mã Key</th>
+                                            <th class="p-3.5">Trạng thái</th>
+                                            <th class="p-3.5">Người kích hoạt</th>
+                                            <th class="p-3.5">Thời gian dùng</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="keys-table-rows" class="text-xs divide-y divide-slate-800/50">
+                                        <!-- Dynamically loaded -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: ORDERS -->
+                <section id="tab-orders" class="space-y-6 hidden">
+                    <div>
+                        <h3 class="text-sm font-extrabold uppercase text-slate-200 tracking-wider">Hàng Chờ Đơn Hàng Cần Phê Duyệt</h3>
+                        <p class="text-[11px] text-slate-500">Phê duyệt lệnh nạp Kim Cương / Vật Phẩm game (Hưởng chiết sỉ -5%) hoặc cấp thủ công khi kho hết Key</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4" id="pending-orders-list-container">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </section>
+
+                <!-- TAB: VIETQR GENERATOR -->
+                <section id="tab-vietqr" class="space-y-6 hidden">
+                    <div>
+                        <h3 class="text-sm font-extrabold uppercase text-slate-200 tracking-wider">Hóa Đơn Chuyển Khoản VietQR Auto</h3>
+                        <p class="text-[11px] text-slate-500">Trình giả lập tạo mã QR thanh toán tích hợp tự động đúng cú pháp nạp tiền ví tài khoản của Telegram Bot</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Form Deposit Creator -->
+                        <div class="glass-panel p-5 rounded-2xl border border-slate-800/80 space-y-4 h-fit">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-400">Tạo lệnh nạp ví thử nghiệm</h4>
+                            
+                            <div class="space-y-3.5">
+                                <div>
+                                    <label class="block text-[10px] text-slate-400 font-bold uppercase mb-1">Chọn thành viên nhận tiền</label>
+                                    <select id="vietqr-user" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+                                        <!-- Loaded dynamically -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-slate-400 font-bold uppercase mb-1">Số tiền muốn nạp (đ)</label>
+                                    <input type="number" id="vietqr-amount" placeholder="Ví dụ: 50000" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 font-mono">
+                                </div>
+
+                                <button onclick="generateMockVietQR()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition uppercase tracking-wider font-mono">
+                                    <i class="fa-solid fa-qrcode mr-1"></i> Sinh mã hóa đơn QR
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Visual QR Presentation -->
+                        <div class="glass-panel p-5 rounded-2xl border border-slate-800/80 lg:col-span-2 flex flex-col md:flex-row gap-6 items-center justify-center">
+                            <!-- QR Screen -->
+                            <div class="w-64 p-3 bg-white rounded-2xl shadow-2xl shrink-0 text-center" id="qr-preview-box">
+                                <div class="w-full aspect-square bg-slate-100 rounded-xl flex items-center justify-center text-slate-400 border border-dashed border-slate-300">
+                                    <span class="text-xs font-semibold px-4">Sinh hóa đơn để hiện mã QR thanh toán</span>
+                                </div>
+                            </div>
+
+                            <!-- Invoice metadata -->
+                            <div class="flex-1 space-y-4 w-full">
+                                <span class="px-2 py-0.5 text-[9px] bg-indigo-500/10 text-indigo-400 rounded font-extrabold uppercase tracking-wider">Hóa đơn nạp tiền</span>
+                                <h4 class="text-xs font-bold text-slate-200" id="invoice-bill-title">Thông tin giao dịch</h4>
+                                
+                                <div class="space-y-1.5 border-t border-b border-slate-800/80 py-3 text-xs font-medium">
+                                    <div class="flex justify-between"><span class="text-slate-400">Ngân hàng:</span><span id="invoice-bank-name" class="text-slate-200 font-bold font-mono">BAC A BANK</span></div>
+                                    <div class="flex justify-between"><span class="text-slate-400">Số tài khoản:</span><span id="invoice-bank-no" class="text-slate-200 font-bold font-mono">690001060005345</span></div>
+                                    <div class="flex justify-between"><span class="text-slate-400">Nội dung CK:</span><span class="text-indigo-400 font-bold font-mono" id="invoice-bill-memo">Chưa tạo</span></div>
+                                    <div class="flex justify-between"><span class="text-slate-400">Số tiền:</span><span class="text-emerald-400 font-bold font-mono" id="invoice-bill-amt">0 đ</span></div>
+                                </div>
+
+                                <div class="p-3 bg-indigo-950/20 rounded-xl border border-indigo-500/10 text-[10px] text-slate-400 space-y-1">
+                                    <div class="font-bold text-indigo-400">💡 Hướng dẫn thử nghiệm:</div>
+                                    <div>Sau khi tạo, bạn có thể thực hiện kiểm duyệt trực tiếp để mô phỏng sự kiện cộng ví API tự động của Bot!</div>
+                                </div>
+
+                                <div class="flex gap-2" id="invoice-action-triggers" style="display:none;">
+                                    <button onclick="approveInvoice()" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition uppercase">Duyệt nạp trực tiếp</button>
+                                    <button onclick="rejectInvoice()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white text-xs rounded-xl transition font-bold">Hủy đơn</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: ADMINS (Ban Quản Trị) -->
+                <section id="tab-admins" class="space-y-6 hidden">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-sm font-extrabold uppercase text-slate-200 tracking-wider">Quản lý Ban Quản Trị (/addadmin)</h3>
+                            <p class="text-[11px] text-slate-500">Danh sách quản trị viên được ủy quyền phê duyệt hóa đơn, nạp key, cấu hình hệ thống</p>
+                        </div>
+                        <button onclick="openAddAdminModalDirect()" class="px-3.5 py-2 bg-gradient-to-r from-amber-600 to-indigo-600 hover:from-amber-700 hover:to-indigo-700 text-white font-bold text-xs rounded-xl transition uppercase tracking-wider font-mono">
+                            <i class="fa-solid fa-user-plus mr-1"></i> Bổ nhiệm Admin phụ
+                        </button>
+                    </div>
+
+                    <!-- Admins layout -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="admins-list-container">
+                        <!-- Loaded dynamically -->
+                    </div>
+
+                    <!-- Config Bank Info per Admin -->
+                    <div class="glass-panel p-5 rounded-2xl border border-slate-800/80 space-y-4">
+                        <h4 class="text-xs font-bold text-slate-200 uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-building-columns"></i> Cấu hình Cổng Ngân Hàng Thụ Hưởng
+                        </h4>
+                        <p class="text-[11px] text-slate-500">
+                            Cấu hình số tài khoản để tạo mã QR tự động khi người dùng gọi lệnh nạp tiền ví từ Bot. 
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1">Ngân hàng (Mã BIN hệ thống)</label>
+                                <input type="text" id="bank-bin" value="970409" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:border-indigo-500 font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1">Số tài khoản STK</label>
+                                <input type="text" id="bank-stk" value="690001060005345" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:border-indigo-500 font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1">Tên chủ tài khoản (HOLDER)</label>
+                                <input type="text" id="bank-holder" value="NGUYEN THI NHUNG" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:border-indigo-500 uppercase">
+                            </div>
+                        </div>
+                        <div class="pt-1.5">
+                            <button onclick="saveSystemBankConfig()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition uppercase tracking-wider">
+                                Lưu cổng thanh toán ngân hàng
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: SETTINGS -->
+                <section id="tab-settings" class="space-y-6 hidden">
+                    <div>
+                        <h3 class="text-sm font-extrabold uppercase text-slate-200 tracking-wider">Cấu hình tham số &amp; Bot Message</h3>
+                        <p class="text-[11px] text-slate-500">Chỉnh sửa tin nhắn chào mừng, cấu hình kết nối Telegram API Token</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Welcome message editor -->
+                        <div class="glass-panel p-5 rounded-2xl border border-slate-800/80 lg:col-span-2 space-y-4">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-400">Cấu hình Tin Nhắn Lời Chào (/start)</h4>
+                            <p class="text-[11px] text-slate-500">Hỗ trợ đầy đủ các thẻ HTML cơ bản để định dạng tin nhắn phản hồi khi khách hàng kích hoạt bot lần đầu.</p>
+
+                            <div class="space-y-4">
+                                <textarea id="welcome-msg-editor" rows="7" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500 leading-relaxed"></textarea>
+                                <button onclick="saveWelcomeTemplate()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition uppercase tracking-wider">
+                                    Lưu cấu hình lời chào
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- System variables -->
+                        <div class="glass-panel p-5 rounded-2xl border border-slate-800/80 space-y-4 h-fit">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300">Biến hệ thống điều hành</h4>
+                            
+                            <div class="space-y-3.5 text-xs">
+                                <div class="space-y-1">
+                                    <label class="block text-[10px] uppercase font-bold text-slate-500 tracking-wider">Telegram Bot Token API</label>
+                                    <input type="text" value="8261314182:AAFAHXXrRF3wN2fzhRcRtZ8cWupYnVW0QkY" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 font-mono text-slate-400 focus:outline-none" readonly>
+                                </div>
+
+                                <div class="space-y-1">
+                                    <label class="block text-[10px] uppercase font-bold text-slate-500 tracking-wider">Thông báo lý do bảo trì</label>
+                                    <textarea id="maintenance-reason-text" rows="3" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-slate-300 focus:outline-none focus:border-indigo-500 text-[11px]">Hệ thống đang bảo trì nâng cấp lõi định kỳ để tối ưu hóa trải nghiệm khách hàng.</textarea>
+                                </div>
+
+                                <button onclick="saveSystemSettings()" class="w-full py-2 bg-slate-800 hover:bg-slate-750 text-slate-300 hover:text-white font-bold text-xs rounded-xl transition uppercase tracking-wider border border-slate-700/50">
+                                    Cập nhật tham số
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+
+        <!-- CLIENT USER SANDBOX SCREEN - HIDDEN BY DEFAULT -->
+        <main class="flex-1 overflow-y-auto bg-slate-950 p-4 md:p-6 space-y-6 hidden w-full" id="client-user-sandbox">
+            <!-- Sandbox Header -->
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-4 flex-wrap gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></div>
+                    <div>
+                        <h2 class="text-sm font-extrabold text-slate-100 flex items-center gap-2">
+                            <span>MÀN HÌNH KHÁCH HÀNG</span>
+                            <span class="text-[9px] bg-indigo-500/10 text-indigo-400 font-mono px-1.5 py-0.5 rounded border border-indigo-500/20">telegram simulator</span>
+                        </h2>
+                        <p class="text-[11px] text-slate-500">Giả lập các thao tác tương tác thực tế của người dùng với hệ thống Bot</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 flex-wrap">
+                    <!-- Selected Simulating User -->
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-slate-400 hidden sm:inline">Chọn TK Khách:</span>
+                        <select id="sandbox-active-user-select" onchange="changeSandboxUser()" class="bg-slate-900 border border-slate-800 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none font-semibold">
+                            <!-- Loaded via Javascript -->
+                        </select>
+                    </div>
+
+                    <button onclick="toggleSandboxClientMode()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold rounded-xl transition">
+                        <i class="fa-solid fa-arrow-left mr-1.5"></i> Quay về Admin
+                    </button>
+                </div>
+            </div>
+
+            <!-- Simulator Container -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Chat View -->
+                <div class="lg:col-span-2 space-y-4">
+                    <div class="bg-slate-900/90 rounded-2xl border border-slate-800 overflow-hidden shadow-2xl flex flex-col h-[520px] chat-glow">
+                        <!-- Telegram App Header -->
+                        <div class="bg-slate-900/60 px-4 py-3 border-b border-slate-800/80 flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center text-white text-sm">
+                                    <i class="fa-solid fa-robot"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-slate-200">VIP PREMIUM BOT</h4>
+                                    <span class="text-[9px] text-emerald-400 flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-ping"></span> active
+                                    </span>
+                                </div>
+                            </div>
+                            <span class="text-[10px] text-slate-500 font-mono">@vip_pro_v36_bot</span>
+                        </div>
+
+                        <!-- Chat stream container -->
+                        <div class="flex-1 overflow-y-auto p-4 space-y-3.5 bg-slate-950/40" id="sandbox-chat-thread">
+                            <!-- Loaded dynamically -->
+                        </div>
+
+                        <!-- Telegram Bot Keyboard Commands -->
+                        <div class="p-3 bg-slate-900 border-t border-slate-800/80 space-y-2">
+                            <div class="text-[9px] uppercase font-bold text-slate-500 tracking-wider mb-1 text-center">Bảng Lựa Chọn Lệnh Bot Telegram</div>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                                <button onclick="sandboxTriggerClick('/start')" class="py-2 bg-slate-950 hover:bg-indigo-600/15 text-indigo-400 rounded-lg text-xs font-bold border border-slate-800 hover:border-indigo-500/20 transition">
+                                    🚀 Kích hoạt /start
+                                </button>
+                                <button onclick="sandboxTriggerClick('/diemdanh')" class="py-2 bg-slate-950 hover:bg-emerald-600/15 text-emerald-400 rounded-lg text-xs font-bold border border-slate-800 hover:border-emerald-500/20 transition">
+                                    🎁 Điểm Danh Hằng Ngày
+                                </button>
+                                <button onclick="sandboxTriggerClick('/profile')" class="py-2 bg-slate-950 hover:bg-amber-600/15 text-amber-400 rounded-lg text-xs font-bold border border-slate-800 hover:border-amber-500/20 transition">
+                                    👤 Cá Nhân / Ví Số Dư
+                                </button>
+                                <button onclick="sandboxTriggerCategory('MENU_HACK')" class="py-2 bg-slate-950 hover:bg-purple-600/15 text-purple-400 rounded-lg text-xs font-bold border border-slate-800 hover:border-purple-500/20 transition">
+                                    🧬 Gói Menu Hack VIP
+                                </button>
+                                <button onclick="sandboxTriggerCategory('NAP_THE')" class="py-2 bg-slate-950 hover:bg-rose-600/15 text-rose-400 rounded-lg text-xs font-bold border border-slate-800 hover:border-rose-500/20 transition">
+                                    💎 Gói Nạp Kim Cương FreeFire
+                                </button>
+                                <button onclick="sandboxTriggerClick('/naptien')" class="py-2 bg-slate-950 hover:bg-blue-600/15 text-blue-400 rounded-lg text-xs font-bold border border-slate-800 hover:border-blue-500/20 transition">
+                                    💳 Chuyển Khoản Ví
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulating status controller -->
+                <div class="space-y-4">
+                    <!-- Simulating user metadata -->
+                    <div class="glass-panel p-5 rounded-2xl border border-slate-800 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-indigo-600/20 text-indigo-400 rounded-xl flex items-center justify-center font-bold text-lg border border-indigo-500/10">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-bold text-slate-200" id="sb-user-fullname">Lê Minh Quân</h3>
+                                <p class="text-[10px] text-slate-500 font-mono" id="sb-user-id">ID: 987654321</p>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-slate-800/80 pt-3 space-y-2">
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="text-slate-500">Số dư hiện tại:</span>
+                                <b class="text-sm font-bold text-emerald-400 font-mono" id="sb-user-balance">0 đ</b>
+                            </div>
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="text-slate-500">Tổng tích lũy nạp:</span>
+                                <span class="text-slate-300 font-bold font-mono" id="sb-user-deposit">0 đ</span>
+                            </div>
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="text-slate-500">Cấp bậc tiêu dùng:</span>
+                                <span class="font-bold text-[9px]" id="sb-user-badge">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bot Core Simulation Rules -->
+                    <div class="glass-panel p-5 rounded-2xl border border-slate-800 space-y-3">
+                        <h4 class="text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-info"></i> Quy trình hoạt động của Bot
+                        </h4>
+                        <div class="text-[11px] text-slate-400 space-y-2 leading-relaxed">
+                            <div class="border-l-2 border-indigo-500 pl-2">
+                                <b class="text-slate-200">Menu Hack:</b> Mua bằng ví sẽ được <b class="text-indigo-400">cấp phát Key bản quyền tự động 100%</b> ngay lập tức nếu kho còn Key.
+                            </div>
+                            <div class="border-l-2 border-emerald-500 pl-2">
+                                <b class="text-slate-200">Nạp game vật phẩm:</b> Đơn hàng sau khi tạo sẽ chuyển về <b class="text-emerald-400">giao diện kiểm duyệt của Quản trị viên</b> để xử lý.
+                            </div>
+                            <div class="border-l-2 border-amber-500 pl-2">
+                                <b class="text-slate-200">Nạp ví VietQR:</b> Chuyển khoản đúng cú pháp sẽ nhận được tiền ngay khi hệ thống quét thấy giao dịch nạp.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action log inside sandbox -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-[10px] text-slate-500 space-y-1 h-36 overflow-y-auto">
+                        <div class="text-indigo-400 font-bold">// Nhật ký mô phỏng của khách:</div>
+                        <div id="sb-action-logs"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- MODAL: ADD / EDIT USER -->
+    <div id="user-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800/80 w-full max-w-md rounded-2xl overflow-hidden shadow-2xl space-y-4">
+            <!-- Modal Header -->
+            <div class="bg-slate-950 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+                <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider" id="user-modal-title">Cập nhật thành viên</h3>
+                <button onclick="closeUserModal()" class="text-slate-500 hover:text-slate-300 transition text-sm">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content Form -->
+            <div class="p-6 space-y-4">
+                <input type="hidden" id="modal-user-id-edit">
+                
+                <div class="space-y-1">
+                    <label class="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">Telegram ID Người Dùng</label>
+                    <input type="number" id="modal-user-id" placeholder="ID số nguyên (VD: 6476569159)" class="w-full bg-slate-950 border border-slate-850 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-indigo-500 font-mono text-slate-200">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">Tên Đầy Đủ / Biệt Danh</label>
+                    <input type="text" id="modal-user-name" placeholder="Ví dụ: Vương Thiên Hạ" class="w-full bg-slate-950 border border-slate-850 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-indigo-500 text-slate-200">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">Username Telegram (@)</label>
+                    <input type="text" id="modal-user-username" placeholder="Không điền kí tự @ (VD: thienha_vip)" class="w-full bg-slate-950 border border-slate-850 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-indigo-500 font-mono text-slate-200">
+                </div>
+
+                <div class="space-y-1" id="modal-balance-container">
+                    <label class="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">Số dư ví hiện tại (đ)</label>
+                    <input type="number" id="modal-user-balance" value="0" class="w-full bg-slate-950 border border-slate-850 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-indigo-500 font-mono text-slate-200">
+                </div>
+
+                <div class="flex items-center gap-4 pt-1">
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" id="modal-user-seller" class="w-4 h-4 rounded text-indigo-600 bg-slate-950 border-slate-800 focus:ring-indigo-500 focus:ring-2">
+                        <label for="modal-user-seller" class="text-xs font-bold text-slate-300">Cấp phân quyền Đại lý sỉ (Seller)</label>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 pt-3">
+                    <button onclick="saveUserModal()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl transition uppercase tracking-wider">
+                        Xác nhận lưu
+                    </button>
+                    <button onclick="closeUserModal()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 text-xs rounded-xl transition font-bold">
+                        Hủy
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: APPOINT ADMIN -->
+    <div id="add-admin-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800/80 w-full max-w-md rounded-2xl overflow-hidden shadow-2xl space-y-4">
+            <!-- Modal Header -->
+            <div class="bg-slate-950 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+                <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider">Bổ nhiệm Admin phụ</h3>
+                <button onclick="closeAddAdminModal()" class="text-slate-500 hover:text-slate-300 transition text-sm">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content Form -->
+            <div class="p-6 space-y-4">
+                <div class="p-3 bg-indigo-950/40 border border-indigo-500/20 text-indigo-300 text-xs rounded-xl">
+                    Nhập ID Telegram cần cấp quyền admin hệ thống. Quản trị viên phụ có quyền kiểm duyệt đơn, kiểm tra hệ thống.
+                </div>
+                
+                <div class="space-y-1">
+                    <label class="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">Telegram ID Người Nhận Quyền</label>
+                    <input type="number" id="admin-modal-id" placeholder="Telegram ID (VD: 987654321)" class="w-full bg-slate-950 border border-slate-850 rounded-xl px-3 py-2 text-xs focus:border-indigo-500 font-mono text-slate-200">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-[10px] text-slate-400 font-bold uppercase tracking-wider">Tên Gọi Đăng Ký</label>
+                    <input type="text" id="admin-modal-name" placeholder="Ví dụ: Nguyễn Văn A" class="w-full bg-slate-950 border border-slate-850 rounded-xl px-3 py-2 text-xs focus:border-indigo-500 text-slate-200">
+                </div>
+
+                <div class="flex gap-3 pt-3">
+                    <button onclick="executeAddAdminForm()" class="flex-1 py-2.5 bg-gradient-to-r from-amber-500 to-indigo-600 hover:from-amber-600 hover:to-indigo-700 text-white font-bold text-xs rounded-xl transition uppercase tracking-wider">
+                        Phân Quyền Admin
+                    </button>
+                    <button onclick="closeAddAdminModal()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-750 text-slate-400 hover:text-slate-200 text-xs rounded-xl transition font-bold">
+                        Hủy
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTROLLER JAVASCRIPT -->
+    <script>
+        
+        // Cấu hình tài khoản thụ hưởng mặc định
+        let BANK_CONFIG = {
+            BIN: "970409",
+            ACCOUNT_NO: "690001060005345",
+            ACCOUNT_NAME: "NGUYEN THI NHUNG",
+            TEMPLATE: "qr_only"
+        };
+
+        // Danh sách Quản trị viên
+        let db_admins = [
+            { id: 6476569159, full_name: "Nguyễn Thị Nhung", username: "nhung_admin", role: "ROOT", created_at: "2026-07-01 10:00:00" }
+        ];
+
+        // Danh sách người dùng hệ thống
+        let db_users = [
+            { id: 6476569159, username: "nhung_admin", full_name: "Nguyễn Thị Nhung", joined_date: "2026-07-01 10:20:05", balance: 5000000, total_deposit: 5000000, status: "active", is_seller: 1, last_checkin: "2026-07-06", checkin_balance: 50000 },
+            { id: 123456789, username: "thienha_vip", full_name: "Vương Thiên Hạ", joined_date: "2026-07-02 12:15:45", balance: 250000, total_deposit: 1500000, status: "active", is_seller: 0, last_checkin: null, checkin_balance: 0 },
+            { id: 987654321, username: "khach_vip", full_name: "Lê Minh Quân", joined_date: "2026-07-03 14:30:12", balance: 1200000, total_deposit: 2500000, status: "active", is_seller: 1, last_checkin: "2026-07-05", checkin_balance: 15000 },
+            { id: 555666777, username: "tester_pro", full_name: "Trần Văn Thử", joined_date: "2026-07-04 09:00:00", balance: 0, total_deposit: 50000, status: "locked", is_seller: 0, last_checkin: null, checkin_balance: 0 }
+        ];
+
+        // Danh mục gói dịch vụ
+        let db_packages = [
+            { package_id: 'KC_25', package_name: '25 Kim cương FreeFire', duration_days: 0, price: 5000, category: 'NAP_THE', description: 'Nạp nhanh 25 Kim cương vào tài khoản game bằng ID người chơi.' },
+            { package_id: 'VIP_TUAN_TK', package_name: 'Vip Tuần Tiết Kiệm FF', duration_days: 7, price: 12000, category: 'NAP_THE', description: 'Kích hoạt gói VIP tuần hưởng lợi tức kim cương mỗi ngày.' },
+            { package_id: 'THE_BOOYAH', package_name: 'Thẻ Booyah Pass Cao Cấp', duration_days: 30, price: 55000, category: 'NAP_THE', description: 'Mở khóa Booyah Pass cao cấp để nhận vô vàn trang phục.' },
+            { package_id: 'PX_DRIP_ADR_1D', package_name: 'PROXY DRIP ADR - Gói Ngày', duration_days: 1, price: 50000, category: 'MENU_HACK', description: 'Bản quyền dịch vụ Proxy Drip trên thiết bị Android thời hạn 1 Ngày.' },
+            { package_id: 'MIGUL_PRO_30D', package_name: 'MIGUL PRO - Gói 30 Ngày', duration_days: 30, price: 450000, category: 'MENU_HACK', description: 'Bản quyền bộ cài đặt Migul Pro trên thiết bị iOS thời hạn 30 Ngày.' },
+            { package_id: 'FLUORITE_7D', package_name: 'FLUORITE IOS - Gói Tuần', duration_days: 7, price: 220000, category: 'MENU_HACK', description: 'Giấy phép sử dụng gói dịch vụ Fluorite iOS thời hạn 7 Ngày.' }
+        ];
+
+        // Kho chứa mã Key kích hoạt dịch vụ
+        let db_keys = [
+            { key_id: 1, package_id: "PX_DRIP_ADR_1D", license_key: "DRIP-VIP-88A9-992F", created_at: "2026-07-05 10:00:00", status: "unused", used_by: null, used_at: null },
+            { key_id: 2, package_id: "MIGUL_PRO_30D", license_key: "MIGUL-PRO-77Y1-098W", created_at: "2026-07-05 10:15:00", status: "used", used_by: 987654321, used_at: "2026-07-05 15:45:10" },
+            { key_id: 3, package_id: "FLUORITE_7D", license_key: "FL-GOLD-221A-CC99", created_at: "2026-07-06 01:20:00", status: "unused", used_by: null, used_at: null }
+        ];
+
+        // Danh sách đơn hàng nạp game
+        let db_orders = [
+            { order_id: 1, user_id: 123456789, package_id: "KC_25", game_username: "110928374", random_code: "PAY172023901222", status: "pending", created_at: "2026-07-06 02:10:00" },
+            { order_id: 2, user_id: 987654321, package_id: "THE_BOOYAH", game_username: "228394019", random_code: "PAY172024123512", status: "pending", created_at: "2026-07-06 02:22:00" },
+            { order_id: 3, user_id: 6476569159, package_id: "MIGUL_PRO_30D", game_username: "MENU_HACK", random_code: "PAY172024500911", status: "pending_key", created_at: "2026-07-06 02:40:00" }
+        ];
+
+        // Bảng thiết lập giá bán sỉ cho các Đại lý (Seller)
+        let db_seller_prices = [
+            { seller_id: 6476569159, package_id: "PX_DRIP_ADR_1D", custom_price: 35000 },
+            { seller_id: 987654321, package_id: "MIGUL_PRO_30D", custom_price: 400000 }
+        ];
+
+        let start_msg_template = "<b>💎 CHÀO MỪNG THÀNH VIÊN VIP PREMIUM 💎</b>\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n👋 Xin chào Quý khách <b>{full_name}</b> (ID: <code>{user_id}</code>)\nHệ thống cung cấp dịch vụ Menu Hack VIP, nạp Kim Cương game tự động bảo mật hàng đầu Việt Nam.\n\n👇 <i>Chọn các nút thao tác phía dưới để sử dụng dịch vụ của Bot:</i>";
+        let is_maintenance = false;
+        let active_filter_pkg = "ALL";
+        let active_filter_key = "ALL";
+
+        // Mặc định đối tượng giả lập
+        let activeSandboxUserId = 987654321;
+        let currentSandboxCategory = null; 
+        let current_qr_bill = null;
+
+
+        
+        // Hệ thống hiển thị thông báo góc màn hình (Toast Notifications)
+        function showNotification(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-2xl text-xs font-bold shadow-2xl flex items-start gap-3 border transition-all duration-300 transform translate-y-3 opacity-0 pointer-events-auto max-w-sm w-full`;
+            
+            if (type === 'success') {
+                toast.className += ' bg-slate-900/95 border-emerald-500/30 text-emerald-400 gradient-border-glow';
+                toast.innerHTML = `<i class="fa-solid fa-circle-check text-base shrink-0"></i><div class="flex-1">${message}</div>`;
+            } else if (type === 'error') {
+                toast.className += ' bg-slate-900/95 border-rose-500/30 text-rose-400';
+                toast.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-base shrink-0"></i><div class="flex-1">${message}</div>`;
+            } else if (type === 'admin_alert') {
+                toast.className += ' bg-gradient-to-r from-indigo-950 via-slate-900 to-slate-950 border-indigo-500/40 text-indigo-200';
+                toast.innerHTML = `<i class="fa-solid fa-bell text-base text-indigo-400 animate-bounce shrink-0"></i><div class="flex-1">${message}</div>`;
+            } else {
+                toast.className += ' bg-slate-900/95 border-slate-700 text-slate-300';
+                toast.innerHTML = `<i class="fa-solid fa-circle-info text-base shrink-0"></i><div class="flex-1">${message}</div>`;
+            }
+
+            container.appendChild(toast);
+            
+            // Animation trigger
+            setTimeout(() => {
+                toast.classList.remove('translate-y-3', 'opacity-0');
+            }, 10);
+
+            // Destroy timeout
+            setTimeout(() => {
+                toast.classList.add('translate-y-3', 'opacity-0');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 5000);
+        }
+
+        // Sao chép nội dung
+        function copyToClipboard(text) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showNotification("Đã sao chép nội dung vào khay nhớ tạm!");
+        }
+
+        // Thêm log hệ thống
+        function appendLiveLog(action, details) {
+            const container = document.getElementById('live-console-logs');
+            if(!container) return;
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('vi-VN', { hour12: false });
+            
+            const logEl = document.createElement('div');
+            logEl.className = 'flex gap-2 hover:bg-slate-900/40 py-0.5 rounded px-1.5 transition duration-150 border-l-2 border-transparent hover:border-indigo-500';
+            logEl.innerHTML = `
+                <span class="text-slate-600 shrink-0 font-semibold">[${timeStr}]</span>
+                <span class="text-indigo-400 font-bold shrink-0 font-mono">${action}</span>
+                <span class="text-slate-300 select-all">${details}</span>
+            `;
+            container.appendChild(logEl);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function clearConsoleLogs() {
+            document.getElementById('live-console-logs').innerHTML = `<div class="text-slate-600 font-mono">// Console logs đã được dọn sạch...</div>`;
+            showNotification("Đã dọn dẹp trắng console logs hệ thống!");
+        }
+
+        // Giả lập sự kiện ngẫu nhiên
+        function triggerSimulateLog() {
+            const randUser = db_users[Math.floor(Math.random() * db_users.length)];
+            const actions = [
+                { act: "CHECK_IN", detail: `User @${randUser.username} vừa kích hoạt điểm danh ngày mới.` },
+                { act: "RECHARGE", detail: `Đang kết nối nhận thông tin từ cổng trung tâm API VietQR.` },
+                { act: "KEY_GEN", detail: `Mã hóa key mã bảo mật đầu ra cho gói Hack.` },
+                { act: "SYS_HEALTH", detail: `Tải CPU: 3.5%, RAM: 22%, Mức độ trễ cổng Telegram: 85ms.` }
+            ];
+            const decision = actions[Math.floor(Math.random() * actions.length)];
+            appendLiveLog(decision.act, decision.detail);
+        }
+
+        // Biểu đồ doanh thu
+        function initOverviewCharts() {
+            const ctx = document.getElementById('chartRevenue').getContext('2d');
+            
+            if (window.myRevenueChart) {
+                window.myRevenueChart.destroy();
+            }
+
+            window.myRevenueChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'],
+                    datasets: [
+                        {
+                            label: 'Nạp qua VietQR (đ)',
+                            data: [1800000, 3200000, 2500000, 4800000, 3900000, 6200000, 7800000],
+                            borderColor: '#8b5cf6',
+                            backgroundColor: 'rgba(139, 92, 246, 0.05)',
+                            tension: 0.4,
+                            fill: true,
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Chi tiêu mua gói (đ)',
+                            data: [1200000, 2400000, 1900000, 3800000, 3100000, 5400000, 6200000],
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.02)',
+                            tension: 0.4,
+                            fill: true,
+                            borderWidth: 1.5,
+                            borderDash: [5, 5]
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#94a3b8',
+                                font: { size: 10, family: 'Inter' }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: { color: '#64748b', font: { size: 9, family: 'JetBrains Mono' } },
+                            grid: { color: 'rgba(51, 65, 85, 0.1)' }
+                        },
+                        x: {
+                            ticks: { color: '#64748b', font: { size: 9, family: 'Inter' } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Chuyển Tab
+        function switchTab(tabName) {
+            const tabs = ['overview', 'users', 'packages', 'keys', 'orders', 'vietqr', 'settings', 'admins'];
+            tabs.forEach(t => {
+                const element = document.getElementById(`tab-${t}`);
+                if (t === tabName) {
+                    element.classList.remove('hidden');
+                } else {
+                    element.classList.add('hidden');
+                }
+            });
+
+            // Active Class cho Button
+            const navButtons = document.querySelectorAll('.nav-btn');
+            navButtons.forEach(btn => {
+                if (btn.getAttribute('data-tab') === tabName) {
+                    btn.className = "nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 bg-indigo-600/15 text-indigo-300 border border-indigo-500/20 shadow-sm";
+                } else {
+                    btn.className = "nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 transition-all duration-200 border border-transparent";
+                }
+            });
+
+            // Load lại dữ liệu cho Tab chỉ định
+            if (tabName === 'users') renderUsersTable();
+            if (tabName === 'packages') renderPackagesTab();
+            if (tabName === 'keys') renderKeysTab();
+            if (tabName === 'orders') renderOrdersTab();
+            if (tabName === 'vietqr') loadVietQRDropdowns();
+            if (tabName === 'admins') renderAdminsTab();
+            
+            // Ẩn menu di động sau khi chọn
+            const sidebar = document.getElementById('sidebar-container');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            sidebar.classList.add('-translate-x-full');
+            backdrop.classList.add('hidden');
+        }
+
+        // Đóng/Mở thanh điều hướng di động
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar-container');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        // Cập nhật tất cả các thông số thống kê
+        function updateAllStats() {
+            const totalRev = db_users.reduce((acc, curr) => acc + curr.total_deposit, 0);
+            document.getElementById('stat-revenue').textContent = totalRev.toLocaleString('vi-VN') + ' đ';
+            document.getElementById('stat-users').textContent = db_users.length;
+            
+            const unusedKeysCount = db_keys.filter(k => k.status === 'unused').length;
+            document.getElementById('stat-keys').textContent = unusedKeysCount;
+            document.getElementById('unused-key-count').textContent = unusedKeysCount;
+
+            const pendingOrders = db_orders.filter(o => o.status === 'pending' || o.status === 'pending_key').length;
+            document.getElementById('stat-pending').textContent = pendingOrders + ' đơn';
+            document.getElementById('order-badge-count').textContent = pendingOrders;
+            document.getElementById('pending-orders-badge').textContent = pendingOrders;
+
+            document.getElementById('count-sellers').textContent = db_users.filter(u => u.is_seller === 1).length;
+            document.getElementById('count-locked').textContent = db_users.filter(u => u.status === 'locked').length;
+            document.getElementById('count-total-dep').textContent = totalRev.toLocaleString('vi-VN') + ' đ';
+            document.getElementById('stat-sellers-count').textContent = `${db_users.filter(u => u.is_seller === 1).length} Đại lý (Sellers) liên kết`;
+        }
+
+        // Hiển thị bảng người dùng
+        function renderUsersTable() {
+            const tbody = document.getElementById('users-table-rows');
+            tbody.innerHTML = '';
+
+            db_users.forEach(user => {
+                const isSellerBadge = user.is_seller === 1 
+                    ? `<span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-extrabold text-[10px] inline-flex items-center gap-1"><i class="fa-solid fa-crown text-[8px]"></i> Seller</span>` 
+                    : `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px]">Thành viên</span>`;
+                
+                const statusBadge = user.status === 'active'
+                    ? `<span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[10px]">Hoạt động</span>`
+                    : `<span class="px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 text-[10px]">Khóa</span>`;
+
+                const isAdmin = db_admins.some(a => a.id === user.id);
+                const adminBadge = isAdmin ? `<span class="ml-1.5 text-[9px] font-bold text-amber-400 bg-amber-400/15 border border-amber-500/20 px-1 py-0.2 rounded font-mono">ADMIN</span>` : ``;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-900/30 transition duration-150';
+                tr.innerHTML = `
+                    <td class="p-4 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center font-bold text-xs text-slate-300 border border-slate-700">
+                            ${user.full_name ? user.full_name.charAt(0) : 'U'}
+                        </div>
+                        <div>
+                            <div class="font-bold text-slate-200 flex items-center">${escapeHtml(user.full_name)} ${adminBadge}</div>
+                            <div class="text-[10px] text-slate-500 font-mono">@${escapeHtml(user.username || 'N/A')}</div>
+                        </div>
+                    </td>
+                    <td class="p-4 font-mono text-slate-400">${user.id}</td>
+                    <td class="p-4">${isSellerBadge} ${statusBadge}</td>
+                    <td class="p-4 font-mono font-bold text-slate-300">${user.balance.toLocaleString('vi-VN')} đ</td>
+                    <td class="p-4 font-mono text-slate-400">${user.total_deposit.toLocaleString('vi-VN')} đ</td>
+                    <td class="p-4 text-slate-500 font-mono text-[10px]">${user.joined_date}</td>
+                    <td class="p-4 text-right space-x-1 shrink-0">
+                        <button onclick="editUserBalanceModal(${user.id})" class="p-1.5 bg-slate-800 hover:bg-indigo-600/20 hover:text-indigo-400 rounded-lg text-slate-400 transition" title="Nạp / Trừ tiền">
+                            <i class="fa-solid fa-money-bill-transfer text-xs"></i>
+                        </button>
+                        <button onclick="toggleSellerStatus(${user.id})" class="p-1.5 bg-slate-800 hover:bg-amber-600/20 hover:text-amber-400 rounded-lg text-slate-400 transition" title="Bổ nhiệm Đại lý">
+                            <i class="fa-solid fa-crown text-xs"></i>
+                        </button>
+                        <button onclick="toggleLockUser(${user.id})" class="p-1.5 bg-slate-800 hover:bg-rose-600/20 hover:text-rose-400 rounded-lg text-slate-400 transition" title="Khóa / Mở tài khoản">
+                            <i class="fa-solid ${user.status === 'active' ? 'fa-lock' : 'fa-lock-open'} text-xs"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function toggleLockUser(userId) {
+            const user = db_users.find(u => u.id === userId);
+            if (user) {
+                user.status = user.status === 'active' ? 'locked' : 'active';
+                showNotification(`Đã ${user.status === 'active' ? 'mở khóa' : 'khóa'} thành công tài khoản: ${user.full_name}`);
+                appendLiveLog("USER_CTRL", `Trạng thái tài khoản ${userId} chuyển đổi thành [${user.status}]`);
+                renderUsersTable();
+                updateAllStats();
+                updateSandboxUserInfo();
+            }
+        }
+
+        function toggleSellerStatus(userId) {
+            const user = db_users.find(u => u.id === userId);
+            if (user) {
+                user.is_seller = user.is_seller === 1 ? 0 : 1;
+                showNotification(`Đã cập nhật vai trò ${user.full_name} làm ${user.is_seller === 1 ? 'Đại Lý Sỉ (Seller)' : 'Khách Thường'}`);
+                appendLiveLog("SELLER_CTRL", `Phân quyền Đại lý cho ID ${userId} -> Cấp độ: [${user.is_seller}]`);
+                renderUsersTable();
+                updateAllStats();
+                updateSandboxUserInfo();
+            }
+        }
+
+        function editUserBalanceModal(userId) {
+            const user = db_users.find(u => u.id === userId);
+            if (user) {
+                document.getElementById('user-modal-title').textContent = "Biến Động Số Dư & Thông Tin";
+                document.getElementById('modal-user-id-edit').value = user.id;
+                document.getElementById('modal-user-id').value = user.id;
+                document.getElementById('modal-user-id').readOnly = true;
+                document.getElementById('modal-user-name').value = user.full_name;
+                document.getElementById('modal-user-username').value = user.username;
+                document.getElementById('modal-user-balance').value = user.balance;
+                document.getElementById('modal-balance-container').classList.remove('hidden');
+                document.getElementById('modal-user-seller').checked = user.is_seller === 1;
+                
+                document.getElementById('user-modal').classList.remove('hidden');
+            }
+        }
+
+        function openAddUserModal() {
+            document.getElementById('user-modal-title').textContent = "Thêm thành viên mới";
+            document.getElementById('modal-user-id-edit').value = "";
+            document.getElementById('modal-user-id').value = "";
+            document.getElementById('modal-user-id').readOnly = false;
+            document.getElementById('modal-user-name').value = "";
+            document.getElementById('modal-user-username').value = "";
+            document.getElementById('modal-user-balance').value = "0";
+            document.getElementById('modal-balance-container').classList.remove('hidden');
+            document.getElementById('modal-user-seller').checked = false;
+            
+            document.getElementById('user-modal').classList.remove('hidden');
+        }
+
+        function closeUserModal() {
+            document.getElementById('user-modal').classList.add('hidden');
+        }
+
+        function saveUserModal() {
+            const editId = document.getElementById('modal-user-id-edit').value;
+            const targetId = parseInt(document.getElementById('modal-user-id').value);
+            const name = document.getElementById('modal-user-name').value.trim();
+            const username = document.getElementById('modal-user-username').value.trim();
+            const balance = parseInt(document.getElementById('modal-user-balance').value) || 0;
+            const isSeller = document.getElementById('modal-user-seller').checked ? 1 : 0;
+
+            if (!targetId || !name) {
+                showNotification("Vui lòng điền đầy đủ thông tin ID và Tên!", "error");
+                return;
+            }
+
+            if (editId) {
+                const user = db_users.find(u => u.id === parseInt(editId));
+                if (user) {
+                    const diff = balance - user.balance;
+                    user.full_name = name;
+                    user.username = username;
+                    user.balance = balance;
+                    user.is_seller = isSeller;
+                    if (diff > 0) {
+                        user.total_deposit += diff;
+                    }
+                    showNotification("Cập nhật thông tin thành viên thành công!");
+                    appendLiveLog("USER_EDIT", `Lưu chỉnh sửa User ${user.id} | Số dư: ${balance}đ`);
+                }
+            } else {
+                if (db_users.some(u => u.id === targetId)) {
+                    showNotification("ID Telegram người dùng đã tồn tại!", "error");
+                    return;
+                }
+                const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 19);
+                db_users.push({
+                    id: targetId,
+                    username: username,
+                    full_name: name,
+                    joined_date: nowStr,
+                    balance: balance,
+                    total_deposit: balance,
+                    status: "active",
+                    is_seller: isSeller,
+                    last_checkin: null,
+                    checkin_balance: 0
+                });
+                showNotification("Thêm thành viên thành công!");
+                appendLiveLog("USER_ADD", `Tạo thành công User ${targetId} | Số dư khởi tạo: ${balance}đ`);
+            }
+
+            closeUserModal();
+            renderUsersTable();
+            updateAllStats();
+            syncSandboxUserSelector();
+            updateSandboxUserInfo();
+        }
+
+        // Quản lý gói cước & giá bán sỉ
+        function renderPackagesTab() {
+            const container = document.getElementById('packages-cards-container');
+            container.innerHTML = '';
+
+            let filtered = db_packages;
+            if (active_filter_pkg !== "ALL") {
+                filtered = db_packages.filter(p => p.category === active_filter_pkg);
+            }
+
+            // Đồng bộ class nút filter
+            const filterButtons = document.querySelectorAll('.pkg-filter-btn');
+            filterButtons.forEach(btn => {
+                if (btn.getAttribute('data-cat') === active_filter_pkg) {
+                    btn.className = "pkg-filter-btn px-2.5 py-1 bg-indigo-600 text-white rounded-lg text-[10px] font-bold";
+                } else {
+                    btn.className = "pkg-filter-btn px-2.5 py-1 bg-slate-800 text-slate-400 hover:text-white rounded-lg text-[10px] font-bold";
+                }
+            });
+
+            filtered.forEach(pkg => {
+                const catText = pkg.category === "NAP_THE" 
+                    ? `<span class="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 font-extrabold rounded text-[9px]">NẠP KIM CƯƠNG FF</span>`
+                    : `<span class="px-2 py-0.5 bg-indigo-500/10 text-indigo-400 font-extrabold rounded text-[9px]">MENU HACK VIP</span>`;
+
+                const card = document.createElement('div');
+                card.className = "glass-panel p-4 rounded-xl border border-slate-800/80 hover:border-slate-700 transition flex flex-col justify-between space-y-3";
+                card.innerHTML = `
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[9px] font-mono font-bold text-slate-500">${pkg.package_id}</span>
+                            ${catText}
+                        </div>
+                        <h4 class="text-xs font-extrabold text-slate-200">${escapeHtml(pkg.package_name)}</h4>
+                        <p class="text-[10px] text-slate-400 line-clamp-2 leading-relaxed">${escapeHtml(pkg.description)}</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/60 flex items-center justify-between">
+                        <div>
+                            <div class="text-[9px] text-slate-500 font-bold">GIÁ BÁN LẺ GỐC:</div>
+                            <div class="text-xs font-bold text-indigo-400 font-mono">${pkg.price.toLocaleString('vi-VN')} đ</div>
+                        </div>
+                        <button onclick="editPackagePrice('${pkg.package_id}')" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold rounded-lg transition">
+                            Thay giá
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // Tải tùy chọn list sỉ
+            const setgiaUser = document.getElementById('setgia-user');
+            setgiaUser.innerHTML = '';
+            db_users.filter(u => u.is_seller === 1).forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.id;
+                opt.textContent = `${u.full_name} (${u.id})`;
+                setgiaUser.appendChild(opt);
+            });
+
+            const setgiaPkg = document.getElementById('setgia-package');
+            setgiaPkg.innerHTML = '';
+            db_packages.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.package_id;
+                opt.textContent = p.package_name;
+                setgiaPkg.appendChild(opt);
+            });
+        }
+
+        function filterPackages(cat) {
+            active_filter_pkg = cat;
+            renderPackagesTab();
+        }
+
+        function editPackagePrice(pkgId) {
+            const pkg = db_packages.find(p => p.package_id === pkgId);
+            if (pkg) {
+                const newPriceStr = prompt(`Cập nhật giá bán lẻ mới cho gói ${pkg.package_name} (đ):`, pkg.price);
+                const newPrice = parseInt(newPriceStr);
+                if (!isNaN(newPrice) && newPrice >= 0) {
+                    pkg.price = newPrice;
+                    showNotification(`Đã sửa giá bán lẻ gói ${pkg.package_id} thành công!`);
+                    appendLiveLog("PKG_EDIT", `Sửa giá bán lẻ gói ${pkg.package_id} -> ${newPrice}đ`);
+                    renderPackagesTab();
+                } else if (newPriceStr !== null) {
+                    showNotification("Mức giá nhập vào không đúng định dạng!", "error");
+                }
+            }
+        }
+
+        function saveSetGia() {
+            const sellerId = parseInt(document.getElementById('setgia-user').value);
+            const pkgId = document.getElementById('setgia-package').value;
+            const price = parseInt(document.getElementById('setgia-price').value);
+
+            if (!sellerId || !pkgId || isNaN(price) || price < 0) {
+                showNotification("Vui lòng nhập mức chiết sỉ hợp lệ!", "error");
+                return;
+            }
+
+            const idx = db_seller_prices.findIndex(sp => sp.seller_id === sellerId && sp.package_id === pkgId);
+            if (idx !== -1) {
+                db_seller_prices[idx].custom_price = price;
+            } else {
+                db_seller_prices.push({ seller_id: sellerId, package_id: pkgId, custom_price: price });
+            }
+
+            showNotification("Thiết lập bảng giá chiết khấu Đại lý thành công!");
+            appendLiveLog("SET_SỈ", `Đại lý ${sellerId} | Gói: ${pkgId} -> Chiết sỉ: ${price}đ`);
+            renderPackagesTab();
+        }
+
+        // Quản lý kho key bản quyền
+        function renderKeysTab() {
+            const tbody = document.getElementById('keys-table-rows');
+            tbody.innerHTML = '';
+
+            let filtered = db_keys;
+            if (active_filter_key !== "ALL") {
+                filtered = db_keys.filter(k => k.status === active_filter_key);
+            }
+
+            // Đồng bộ nút filter key
+            const filterButtons = document.querySelectorAll('.key-filter-btn');
+            filterButtons.forEach(btn => {
+                if (btn.getAttribute('data-status') === active_filter_key) {
+                    btn.className = "key-filter-btn px-2 py-0.5 rounded text-[10px] bg-indigo-600 text-white font-bold";
+                } else {
+                    btn.className = "key-filter-btn px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-400 hover:text-white";
+                }
+            });
+
+            filtered.forEach(key => {
+                const statusBadge = key.status === 'unused'
+                    ? `<span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-extrabold text-[9px]">Chưa dùng</span>`
+                    : `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-500 text-[9px]">Đã kích hoạt</span>`;
+
+                const usedUser = key.used_by 
+                    ? `<span class="font-mono text-indigo-400 font-bold">${key.used_by}</span>`
+                    : `<span class="text-slate-600">-</span>`;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-900/30 transition duration-150';
+                tr.innerHTML = `
+                    <td class="p-3.5 font-bold text-slate-300 font-mono text-[10px]">${key.package_id}</td>
+                    <td class="p-3.5 font-mono text-indigo-300 font-bold select-all">${key.license_key}</td>
+                    <td class="p-3.5">${statusBadge}</td>
+                    <td class="p-3.5">${usedUser}</td>
+                    <td class="p-3.5 font-mono text-[10px] text-slate-500">${key.used_at || '-'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterKeyStatus(status) {
+            active_filter_key = status;
+            renderKeysTab();
+        }
+
+        function importBulkKeys() {
+            const input = document.getElementById('bulk-keys-input').value.trim();
+            if (!input) {
+                showNotification("Nội dung nhập rỗng!", "error");
+                return;
+            }
+
+            const lines = input.split('\n');
+            let successCount = 0;
+            const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 19);
+
+            lines.forEach(line => {
+                if (line.includes('|')) {
+                    const [pid, key] = line.split('|', 2);
+                    const cleanPid = pid.trim();
+                    const cleanKey = key.trim();
+
+                    if (cleanPid && cleanKey && !db_keys.some(k => k.license_key === cleanKey)) {
+                        db_keys.push({
+                            key_id: db_keys.length + 1,
+                            package_id: cleanPid,
+                            license_key: cleanKey,
+                            created_at: nowStr,
+                            status: "unused",
+                            used_by: null,
+                            used_at: null
+                        });
+                        successCount++;
+                    }
+                }
+            });
+
+            showNotification(`Đã bổ sung thành công ${successCount} mã Key vào hệ thống kho!`);
+            appendLiveLog("KEY_NẠP", `Nhập kho thành công: +${successCount} keys bản quyền`);
+            document.getElementById('bulk-keys-input').value = '';
+            renderKeysTab();
+            updateAllStats();
+        }
+
+        // Phê duyệt đơn hàng
+        function renderOrdersTab() {
+            const container = document.getElementById('pending-orders-list-container');
+            container.innerHTML = '';
+
+            const activeOrders = db_orders.filter(o => o.status === 'pending' || o.status === 'pending_key');
+
+            if (activeOrders.length === 0) {
+                container.innerHTML = `
+                    <div class="glass-panel p-8 rounded-2xl text-center border border-slate-800/80">
+                        <i class="fa-solid fa-face-smile-wink text-3xl text-emerald-400 opacity-60"></i>
+                        <h4 class="text-xs font-bold text-slate-400 mt-2.5">Sạch hàng chờ! Không có đơn hàng nào chờ phê duyệt.</h4>
+                    </div>
+                `;
+                return;
+            }
+
+            activeOrders.forEach(order => {
+                const user = db_users.find(u => u.id === order.user_id);
+                const pkg = db_packages.find(p => p.package_id === order.package_id);
+                
+                // Mức chiết sỉ nạp thẻ tự động giảm 5%
+                const displayPrice = pkg ? Math.round(pkg.price * 0.95) : 0; 
+                
+                const typeBadge = order.status === 'pending_key'
+                    ? `<span class="px-2 py-0.5 text-[9px] bg-amber-500/10 text-amber-400 font-extrabold rounded uppercase tracking-wider">Hết Key Kho</span>`
+                    : `<span class="px-2 py-0.5 text-[9px] bg-emerald-500/10 text-emerald-400 font-extrabold rounded uppercase tracking-wider">Nạp Game VIP</span>`;
+
+                const targetMeta = order.status === 'pending_key'
+                    ? `Dịch vụ: <b class="text-slate-200">${pkg ? pkg.package_name : ''}</b>`
+                    : `Gói nạp: <b class="text-slate-200">${pkg ? pkg.package_name : ''}</b> | Game ID: <b class="text-indigo-400 font-mono font-bold">${order.game_username}</b>`;
+
+                const card = document.createElement('div');
+                card.className = "glass-panel p-5 rounded-xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-slate-700 transition";
+                card.innerHTML = `
+                    <div class="space-y-1.5">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-bold text-slate-500 font-mono">ĐƠN HÀNG #${order.order_id}</span>
+                            ${typeBadge}
+                        </div>
+                        <div class="text-xs text-slate-300 leading-relaxed">
+                            Khách: <b class="text-white">${user ? user.full_name : 'N/A'}</b> (ID: <code class="font-mono text-indigo-300 font-semibold">${order.user_id}</code>)<br>
+                            ${targetMeta}
+                        </div>
+                        <div class="text-[10px] text-slate-500 font-mono">Cú pháp: ${order.random_code} | Lúc: ${order.created_at}</div>
+                    </div>
+                    
+                    <div class="flex items-center gap-3 shrink-0 justify-between md:justify-end">
+                        <div class="text-left md:text-right mr-2">
+                            <div class="text-[9px] text-slate-500 uppercase font-bold tracking-wider">Trừ Ví Khách (đ)</div>
+                            <div class="text-xs font-bold text-emerald-400 font-mono">${displayPrice.toLocaleString('vi-VN')} đ</div>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button onclick="approveOrder(${order.order_id})" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold rounded-lg transition uppercase font-mono">
+                                Duyệt
+                            </button>
+                            <button onclick="cancelOrder(${order.order_id})" class="px-2.5 py-2 bg-slate-800 hover:bg-rose-600/20 hover:text-rose-400 text-slate-400 text-[11px] font-bold rounded-lg transition">
+                                Hủy &amp; Hoàn ví
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function approveOrder(orderId) {
+            const order = db_orders.find(o => o.order_id === orderId);
+            if (order) {
+                order.status = 'completed';
+                
+                if (order.package_id.includes('ADR') || order.package_id.includes('MIGUL') || order.package_id.includes('FLUORITE')) {
+                    const generatedKey = `KEY-RE-SHIPPED-${Math.floor(Math.random()*90000+10000)}`;
+                    appendLiveLog("KEY_DUYỆT", `Đã tạo key bổ sung thủ công: ${generatedKey} cho khách ${order.user_id}`);
+                }
+
+                showNotification(`Phê duyệt hoàn tất đơn hàng #${orderId} thành công!`);
+                sendNotificationToAllAdmins(`Đơn hàng #${orderId} của khách ${order.user_id} đã được PHÊ DUYỆT thành công.`);
+                appendLiveLog("ORDER_OK", `Phê duyệt thành công đơn hàng #${orderId}`);
+                renderOrdersTab();
+                updateAllStats();
+            }
+        }
+
+        function cancelOrder(orderId) {
+            const order = db_orders.find(o => o.order_id === orderId);
+            if (order) {
+                const user = db_users.find(u => u.id === order.user_id);
+                const pkg = db_packages.find(p => p.package_id === order.package_id);
+                const displayPrice = pkg ? Math.round(pkg.price * 0.95) : 0;
+
+                order.status = 'cancelled';
+                if (user) {
+                    user.balance += displayPrice;
+                }
+
+                showNotification(`Đã hủy bỏ đơn #${orderId}. Hoàn trả số tiền ${displayPrice.toLocaleString('vi-VN')}đ lại ví của khách!`);
+                sendNotificationToAllAdmins(`Đơn hàng #${orderId} đã bị HỦY. Số tiền được hoàn lại số dư của khách hàng.`);
+                appendLiveLog("ORDER_CANCEL", `Hủy và hoàn tiền đơn hàng #${orderId} cho khách ${order.user_id}`);
+                renderOrdersTab();
+                updateAllStats();
+                updateSandboxUserInfo();
+            }
+        }
+
+        // Hóa đơn VietQR Auto
+        function loadVietQRDropdowns() {
+            const userSelect = document.getElementById('vietqr-user');
+            userSelect.innerHTML = '';
+            db_users.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.id;
+                opt.textContent = `${u.full_name} (${u.id})`;
+                userSelect.appendChild(opt);
+            });
+        }
+
+        function generateMockVietQR() {
+            const userId = parseInt(document.getElementById('vietqr-user').value);
+            const amt = parseInt(document.getElementById('vietqr-amount').value);
+
+            if (!userId || isNaN(amt) || amt < 1000) {
+                showNotification("Mức nạp tiền tối thiểu là 1,000 đ!", "error");
+                return;
+            }
+
+            const memo = `NAP${userId}x${Math.floor(Math.random() * 90 + 10)}`;
+            const nameEscaped = BANK_CONFIG.ACCOUNT_NAME.replace(/ /g, "%20");
+            const qrUrl = `https://img.vietqr.io/image/${BANK_CONFIG.BIN}-${BANK_CONFIG.ACCOUNT_NO}-${BANK_CONFIG.TEMPLATE}.png?amount=${amt}&addInfo=${memo}&accountName=${nameEscaped}`;
+
+            current_qr_bill = { userId, amt, memo };
+
+            const qrBox = document.getElementById('qr-preview-box');
+            qrBox.innerHTML = `
+                <img src="${qrUrl}" alt="VietQR" class="w-full aspect-square rounded-xl object-contain shadow border border-slate-100 cursor-pointer" onclick="copyToClipboard('${memo}')">
+                <span class="text-[9px] text-slate-400 mt-2 block font-medium">Bấm vào QR để copy cú pháp chuyển khoản</span>
+            `;
+
+            document.getElementById('invoice-bank-name').textContent = BANK_CONFIG.BIN;
+            document.getElementById('invoice-bank-no').textContent = BANK_CONFIG.ACCOUNT_NO;
+            document.getElementById('invoice-bill-memo').textContent = memo;
+            document.getElementById('invoice-bill-amt').textContent = amt.toLocaleString('vi-VN') + ' đ';
+            document.getElementById('invoice-action-triggers').style.display = 'flex';
+
+            showNotification("Hóa đơn thanh toán VietQR được sinh thành công!");
+            appendLiveLog("QR_GEN", `Yêu cầu hóa đơn: ${amt}đ | Nội dung: ${memo}`);
+        }
+
+        function approveInvoice() {
+            if (current_qr_bill) {
+                const { userId, amt, memo } = current_qr_bill;
+                const user = db_users.find(u => u.id === userId);
+                if (user) {
+                    user.balance += amt;
+                    user.total_deposit += amt;
+
+                    showNotification(`Cộng thành công ${amt.toLocaleString('vi-VN')}đ cho thành viên ${user.full_name}!`);
+                    sendNotificationToAllAdmins(`Thành viên ${user.full_name} nạp thành công ${amt.toLocaleString('vi-VN')} đ qua hệ thống VietQR.`);
+                    appendLiveLog("DEP_OK", `Duyệt thành công hóa đơn QR: +${amt}đ vào ví ID ${userId}`);
+                    
+                    document.getElementById('qr-preview-box').innerHTML = `
+                        <div class="w-full aspect-square bg-slate-900 rounded-xl flex flex-col items-center justify-center text-emerald-400 border border-emerald-500/20">
+                            <i class="fa-solid fa-circle-check text-4xl mb-2 animate-bounce"></i>
+                            <span class="text-xs font-bold font-mono">Duyệt Thành Công</span>
+                        </div>
+                    `;
+                    document.getElementById('invoice-action-triggers').style.display = 'none';
+                    current_qr_bill = null;
+                    updateAllStats();
+                    renderUsersTable();
+                    updateSandboxUserInfo();
+                }
+            }
+        }
+
+        function rejectInvoice() {
+            showNotification("Lệnh nạp tiền này đã bị bác bỏ thành công.");
+            appendLiveLog("DEP_REJ", `Bác bỏ lệnh nạp VietQR`);
+            document.getElementById('qr-preview-box').innerHTML = `
+                <div class="w-full aspect-square bg-slate-900 rounded-xl flex items-center justify-center text-slate-500 border border-dashed border-slate-800">
+                    <span class="text-xs font-semibold px-4">Lệnh QR đã bị bác bỏ</span>
+                </div>
+            `;
+            document.getElementById('invoice-action-triggers').style.display = 'none';
+            current_qr_bill = null;
+        }
+
+        // Bật/tắt bảo trì
+        function toggleMaintenance() {
+            is_maintenance = document.getElementById('maintenance-toggle').checked;
+            const badge = document.getElementById('maint-status-indicator');
+            if (is_maintenance) {
+                badge.className = "flex items-center gap-2 px-3 py-1.5 rounded-full border bg-rose-950/20 border-rose-500/30";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span><span class="text-xs font-medium text-rose-400">Đang bảo trì</span>`;
+                showNotification("Kích hoạt trạng thái bảo trì hệ thống bot!", "error");
+                appendLiveLog("MAINT", "KÍCH HOẠT CHẾ ĐỘ BẢO TRÌ.");
+            } else {
+                badge.className = "hidden sm:flex items-center gap-2 px-3 py-2 rounded-full border bg-slate-900/85 border-slate-800";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span class="text-[11px] font-semibold text-slate-300">Hoạt động chuẩn</span>`;
+                showNotification("Đã tắt bảo trì hệ thống.");
+                appendLiveLog("MAINT", "Khôi phục hoạt động chuẩn.");
+            }
+        }
+
+        function saveWelcomeTemplate() {
+            const template = document.getElementById('welcome-msg-editor').value;
+            start_msg_template = template;
+            showNotification("Cập nhật tin nhắn mẫu thành công!");
+            appendLiveLog("CFG_WELCOME", "Sửa nội dung tin nhắn khởi chạy /start.");
+        }
+
+        function saveSystemSettings() {
+            const reason = document.getElementById('maintenance-reason-text').value;
+            showNotification("Lưu thông số cấu hình hệ thống thành công!");
+            appendLiveLog("CFG_SYS", `Cập nhật lý do bảo trì: "${reason}"`);
+        }
+
+        function escapeHtml(str) {
+            if (typeof str !== 'string') return str;
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+
+        /* =========================================
+          FEATURE: TELEGRAM COMMAND EXECUTION
+          =========================================
+        */
+        function handleTerminalKeyPress(event) {
+            if (event.key === 'Enter') {
+                executeTerminalCommand();
+            }
+        }
+
+        function executeTerminalCommand() {
+            const inputEl = document.getElementById('terminal-cmd-input');
+            const fullCmd = inputEl.value.trim();
+            if (!fullCmd) return;
+
+            appendLiveLog("TERM_RUN", `Chạy lệnh: <code class="text-indigo-300 font-bold font-mono">${escapeHtml(fullCmd)}</code>`);
+
+            if (fullCmd === '/help') {
+                appendLiveLog("TERM_OUT", `HỖ TRỢ LỆNH TERMINAL:<br>
+                - <code class="text-emerald-400">/addadmin [ID] [Name]</code>: Bổ nhiệm admin mới.<br>
+                - <code class="text-emerald-400">/setbalance [ID] [Số_tiền]</code>: Sửa số dư tài khoản người dùng.<br>
+                - <code class="text-emerald-400">/lock [ID]</code>: Khóa tài khoản.<br>
+                - <code class="text-emerald-400">/unlock [ID]</code>: Mở khóa tài khoản.<br>
+                - <code class="text-emerald-400">/start</code>: Mở màn hình giả lập Telegram Client.`);
+            } 
+            else if (fullCmd.startsWith('/addadmin ')) {
+                const parts = fullCmd.split(' ');
+                const adminId = parseInt(parts[1]);
+                const adminName = parts.slice(2).join(' ') || `Admin Phụ #${db_admins.length}`;
+                if (isNaN(adminId)) {
+                    showNotification("Cú pháp sai! Ví dụ: /addadmin 987654321 Nguyễn Văn A", "error");
+                } else {
+                    appointAdminById(adminId, adminName);
+                }
+            } 
+            else if (fullCmd.startsWith('/setbalance ')) {
+                const parts = fullCmd.split(' ');
+                const targetId = parseInt(parts[1]);
+                const amt = parseInt(parts[2]);
+                if (isNaN(targetId) || isNaN(amt)) {
+                    showNotification("Cú pháp sai! Ví dụ: /setbalance 987654321 100000", "error");
+                } else {
+                    const user = db_users.find(u => u.id === targetId);
+                    if (user) {
+                        user.balance = amt;
+                        showNotification(`Đã thiết lập số dư ${user.full_name} thành ${amt.toLocaleString('vi-VN')} đ`);
+                        appendLiveLog("TERM_OUT", `Sửa số dư ID ${targetId} thành ${amt}đ`);
+                        renderUsersTable();
+                        updateAllStats();
+                        updateSandboxUserInfo();
+                    } else {
+                        showNotification("Không tìm thấy thành viên!", "error");
+                    }
+                }
+            }
+            else if (fullCmd.startsWith('/lock ')) {
+                const parts = fullCmd.split(' ');
+                const targetId = parseInt(parts[1]);
+                const user = db_users.find(u => u.id === targetId);
+                if (user) {
+                    user.status = 'locked';
+                    showNotification(`Đã khóa thành công ID ${targetId}`);
+                    renderUsersTable();
+                    updateAllStats();
+                    updateSandboxUserInfo();
+                } else {
+                    showNotification("Không tìm thấy thành viên!", "error");
+                }
+            }
+            else if (fullCmd.startsWith('/unlock ')) {
+                const parts = fullCmd.split(' ');
+                const targetId = parseInt(parts[1]);
+                const user = db_users.find(u => u.id === targetId);
+                if (user) {
+                    user.status = 'active';
+                    showNotification(`Đã mở khóa thành công ID ${targetId}`);
+                    renderUsersTable();
+                    updateAllStats();
+                    updateSandboxUserInfo();
+                } else {
+                    showNotification("Không tìm thấy thành viên!", "error");
+                }
+            }
+            else if (fullCmd === '/start') {
+                toggleSandboxClientMode();
+            }
+            else {
+                showNotification(`Lệnh "${fullCmd}" không hỗ trợ hoặc chạy kiểm thử ảo thành công.`, "info");
+            }
+
+            inputEl.value = '';
+        }
+
+
+        /* =========================================
+          FEATURE: APPOINT ADMIN MANAGEMENT
+          =========================================
+        */
+        function renderAdminsTab() {
+            const container = document.getElementById('admins-list-container');
+            container.innerHTML = '';
+
+            db_admins.forEach(admin => {
+                const isRoot = admin.role === 'ROOT';
+                const card = document.createElement('div');
+                card.className = "glass-panel p-4 rounded-xl border border-slate-800 flex items-center justify-between";
+                card.innerHTML = `
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-10 h-10 bg-gradient-to-tr ${isRoot ? 'from-amber-500 to-yellow-600 shadow-amber-950' : 'from-indigo-500 to-purple-600 shadow-indigo-950'} rounded-lg flex items-center justify-center text-white text-base">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <h4 class="text-xs font-bold text-slate-100">${escapeHtml(admin.full_name)}</h4>
+                                <span class="px-1.5 py-0.2 text-[8px] font-bold rounded ${isRoot ? 'bg-amber-500/10 text-amber-400' : 'bg-indigo-500/10 text-indigo-400'} font-mono uppercase">
+                                    ${admin.role}
+                                </span>
+                            </div>
+                            <p class="text-[10px] text-slate-500 font-mono">ID: ${admin.id}</p>
+                            <span class="text-[9px] text-slate-600 font-mono">Ủy quyền lúc: ${admin.created_at}</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        ${isRoot ? `
+                            <span class="text-[10px] text-slate-500 italic font-medium">Root Admin</span>
+                        ` : `
+                            <button onclick="removeAdminRight(${admin.id})" class="px-2 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-[9px] font-bold rounded-lg transition">
+                                Thu quyền
+                            </button>
+                        `}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            document.getElementById('bank-bin').value = BANK_CONFIG.BIN;
+            document.getElementById('bank-stk').value = BANK_CONFIG.ACCOUNT_NO;
+            document.getElementById('bank-holder').value = BANK_CONFIG.ACCOUNT_NAME;
+        }
+
+        function saveSystemBankConfig() {
+            const bin = document.getElementById('bank-bin').value.trim();
+            const stk = document.getElementById('bank-stk').value.trim();
+            const holder = document.getElementById('bank-holder').value.trim().toUpperCase();
+
+            if(!bin || !stk || !holder) {
+                showNotification("Vui lòng nhập đầy đủ thông tin cổng ngân hàng!", "error");
+                return;
+            }
+
+            BANK_CONFIG.BIN = bin;
+            BANK_CONFIG.ACCOUNT_NO = stk;
+            BANK_CONFIG.ACCOUNT_NAME = holder;
+
+            document.getElementById('quick-bank-name').textContent = `Bank: BIN (${bin})`;
+            document.getElementById('quick-bank-no').textContent = `STK: ${stk}`;
+            document.getElementById('quick-bank-holder').textContent = `HOLDER: ${holder}`;
+
+            showNotification("Đã cập nhật cấu hình tài khoản thụ hưởng thanh toán!");
+            appendLiveLog("BANK_CFG", `Ngân hàng mới: BIN ${bin} | Số tài khoản: ${stk}`);
+            renderAdminsTab();
+        }
+
+        function openAddAdminModalDirect() {
+            document.getElementById('admin-modal-id').value = '';
+            document.getElementById('admin-modal-name').value = '';
+            document.getElementById('add-admin-modal').classList.remove('hidden');
+        }
+
+        function closeAddAdminModal() {
+            document.getElementById('add-admin-modal').classList.add('hidden');
+        }
+
+        function executeAddAdminForm() {
+            const id = parseInt(document.getElementById('admin-modal-id').value);
+            const name = document.getElementById('admin-modal-name').value.trim();
+
+            if (isNaN(id) || !name) {
+                showNotification("Vui lòng điền đúng ID và Tên bổ nhiệm!", "error");
+                return;
+            }
+
+            appointAdminById(id, name);
+            closeAddAdminModal();
+        }
+
+        function appointAdminById(adminId, defaultName) {
+            if (db_admins.some(a => a.id === adminId)) {
+                showNotification(`Thành viên ID ${adminId} đã là Quản trị viên!`, "error");
+                return;
+            }
+
+            let user = db_users.find(u => u.id === adminId);
+            if (!user) {
+                const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 19);
+                user = {
+                    id: adminId,
+                    username: `user_${adminId}`,
+                    full_name: defaultName,
+                    joined_date: nowStr,
+                    balance: 0,
+                    total_deposit: 0,
+                    status: "active",
+                    is_seller: 0,
+                    last_checkin: null,
+                    checkin_balance: 0
+                };
+                db_users.push(user);
+            }
+
+            const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 19);
+            db_admins.push({
+                id: adminId,
+                full_name: user.full_name,
+                username: user.username,
+                role: "SUB_ADMIN",
+                created_at: nowStr
+            });
+
+            showNotification(`Ủy quyền Admin thành công cho: ${user.full_name}`);
+            sendNotificationToAllAdmins(`Thêm quản trị viên phụ mới: <b>${user.full_name}</b> (ID: ${user.id}).`);
+            appendLiveLog("ADD_ADMIN", `Gán quyền Admin phụ cho ID ${adminId}`);
+            
+            updateAllStats();
+            renderUsersTable();
+            renderAdminsTab();
+            syncSandboxUserSelector();
+            updateSandboxUserInfo();
+        }
+
+        function removeAdminRight(adminId) {
+            const index = db_admins.findIndex(a => a.id === adminId);
+            if (index !== -1) {
+                const adminName = db_admins[index].full_name;
+                db_admins.splice(index, 1);
+                showNotification(`Đã thu hồi thành công quyền Admin của ${adminName}!`);
+                sendNotificationToAllAdmins(`Đã thu hồi quyền quản trị của <b>${adminName}</b>.`);
+                appendLiveLog("REM_ADMIN", `Thu hồi quyền quản trị của ID ${adminId}`);
+                renderAdminsTab();
+                renderUsersTable();
+            }
+        }
+
+        function sendNotificationToAllAdmins(message) {
+            db_admins.forEach(admin => {
+                showNotification(`🔔 [Admin ${admin.full_name}]: ${message}`, "admin_alert");
+            });
+        }
+
+
+        /* ==================================================
+          STREAMING_CHUNK:Implementing Telegram simulator interactive logic... 
+          ==================================================
+        */
+        function toggleSandboxClientMode() {
+            const adminPanel = document.getElementById('main-admin-panel');
+            const clientSandbox = document.getElementById('client-user-sandbox');
+            const sidebar = document.getElementById('sidebar-container');
+
+            if (clientSandbox.classList.contains('hidden')) {
+                adminPanel.classList.add('hidden');
+                sidebar.classList.add('hidden');
+                clientSandbox.classList.remove('hidden');
+                
+                syncSandboxUserSelector();
+                changeSandboxUser();
+                initializeSandboxWelcomeChat();
+            } else {
+                clientSandbox.classList.add('hidden');
+                sidebar.classList.remove('hidden');
+                adminPanel.classList.remove('hidden');
+                updateAllStats();
+            }
+        }
+
+        function syncSandboxUserSelector() {
+            const select = document.getElementById('sandbox-active-user-select');
+            select.innerHTML = '';
+            
+            db_users.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.id;
+                opt.textContent = `${u.full_name} (ID: ${u.id})`;
+                if (u.id === activeSandboxUserId) {
+                    opt.selected = true;
+                }
+                select.appendChild(opt);
+            });
+        }
+
+        function changeSandboxUser() {
+            const select = document.getElementById('sandbox-active-user-select');
+            activeSandboxUserId = parseInt(select.value);
+            
+            updateSandboxUserInfo();
+            initializeSandboxWelcomeChat();
+        }
+
+        function updateSandboxUserInfo() {
+            const user = db_users.find(u => u.id === activeSandboxUserId);
+            if (!user) return;
+
+            document.getElementById('sb-user-fullname').textContent = user.full_name;
+            document.getElementById('sb-user-id').textContent = `ID Telegram: ${user.id}`;
+            document.getElementById('sb-user-balance').textContent = user.balance.toLocaleString('vi-VN') + ' đ';
+            document.getElementById('sb-user-deposit').textContent = user.total_deposit.toLocaleString('vi-VN') + ' đ';
+
+            const badgeEl = document.getElementById('sb-user-badge');
+            if (user.is_seller) {
+                badgeEl.className = "px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-extrabold text-[9px] inline-flex items-center gap-1";
+                badgeEl.innerHTML = `<i class="fa-solid fa-crown text-[8px]"></i> Đại Lý Sỉ (Seller)`;
+            } else {
+                badgeEl.className = "px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-bold text-[9px]";
+                badgeEl.textContent = "Thành viên Thường";
+            }
+        }
+
+        function addSandboxLog(action, detail) {
+            const container = document.getElementById('sb-action-logs');
+            const now = new Date().toLocaleTimeString('vi-VN');
+            const div = document.createElement('div');
+            div.innerHTML = `<span class="text-slate-600">[${now}]</span> <b class="text-indigo-400 font-mono">${action}</b>: ${detail}`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function initializeSandboxWelcomeChat() {
+            const chatThread = document.getElementById('sandbox-chat-thread');
+            chatThread.innerHTML = '';
+            
+            const user = db_users.find(u => u.id === activeSandboxUserId);
+            if(!user) return;
+
+            let cleanMsg = start_msg_template
+                .replace(/{full_name}/g, user.full_name)
+                .replace(/{user_id}/g, user.id);
+
+            appendBotChatMessage(cleanMsg);
+        }
+
+        function appendUserChatMessage(message) {
+            const chatThread = document.getElementById('sandbox-chat-thread');
+            const div = document.createElement('div');
+            div.className = "flex justify-end mb-3";
+            div.innerHTML = `
+                <div class="bg-indigo-600 text-white rounded-2xl px-3.5 py-2 text-xs max-w-sm font-medium rounded-tr-none shadow-md">
+                    ${message}
+                </div>
+            `;
+            chatThread.appendChild(div);
+            chatThread.scrollTop = chatThread.scrollHeight;
+        }
+
+        function appendBotChatMessage(htmlContent) {
+            const chatThread = document.getElementById('sandbox-chat-thread');
+            const div = document.createElement('div');
+            div.className = "flex items-start gap-2 mb-3 animate-fade-in";
+            div.innerHTML = `
+                <div class="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center text-indigo-400 shrink-0 text-xs border border-slate-700">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div class="bg-slate-900 border border-slate-800/80 text-slate-200 rounded-2xl px-3.5 py-2 text-xs max-w-md leading-relaxed rounded-tl-none shadow-lg">
+                    ${htmlContent}
+                </div>
+            `;
+            chatThread.appendChild(div);
+            chatThread.scrollTop = chatThread.scrollHeight;
+        }
+
+        function sandboxTriggerClick(command) {
+            appendUserChatMessage(command);
+            addSandboxLog("COMMAND", `Chạy lệnh: ${command}`);
+
+            const user = db_users.find(u => u.id === activeSandboxUserId);
+            if (!user) return;
+
+            if (is_maintenance && command !== '/start') {
+                setTimeout(() => {
+                    appendBotChatMessage(`⚙️ <b>HỆ THỐNG ĐANG BẢO TRÌ</b>\n━━━━━━━━━━━━━━━━━━━━\n🤖 Thật đáng tiếc! Hệ thống Bot đang tạm thời dừng hoạt động để nâng cấp.\n\n📝 Lý do: <i>${document.getElementById('maintenance-reason-text').value}</i>\n\n👉 Vui lòng thử lại sau ít phút.`);
+                    addSandboxLog("BLOCKED", "Từ chối thực thi do hệ thống đang bật chế độ bảo trì.");
+                }, 300);
+                return;
+            }
+
+            if (command === '/start') {
+                setTimeout(() => {
+                    initializeSandboxWelcomeChat();
+                }, 300);
+            } 
+            else if (command === '/diemdanh') {
+                setTimeout(() => {
+                    const todayStr = new Date().toISOString().substring(0,10);
+                    if (user.last_checkin === todayStr) {
+                        appendBotChatMessage(`❌ <b>LỖI ĐIỂM DANH</b>\n━━━━━━━━━━━━━━━━━━━━\nHôm nay bạn đã nhận quà điểm danh rồi! Hãy quay trở lại vào ngày mai.`);
+                        addSandboxLog("CHECKIN_ERR", "Điểm danh trùng lặp trong ngày.");
+                    } else {
+                        const reward = Math.floor(Math.random() * 30000) + 10000;
+                        user.balance += reward;
+                        user.total_deposit += reward;
+                        user.last_checkin = todayStr;
+                        user.checkin_balance += reward;
+
+                        appendBotChatMessage(`🎁 <b>ĐIỂM DANH THÀNH CÔNG</b>\n━━━━━━━━━━━━━━━━━━━━\n🎉 Chúc mừng bạn đã điểm danh ngày mới thành công:\n💵 Tiền thưởng: <b>+${reward.toLocaleString('vi-VN')} đ</b>\n💰 Số dư ví mới: <b>${user.balance.toLocaleString('vi-VN')} đ</b>`);
+                        addSandboxLog("CHECKIN_OK", `Điểm danh thành công, nhận +${reward}đ`);
+                        updateSandboxUserInfo();
+                    }
+                }, 300);
+            } 
+            else if (command === '/profile') {
+                setTimeout(() => {
+                    appendBotChatMessage(`👤 <b>CÁ NHÂN / VÍ SỐ DƯ</b>\n━━━━━━━━━━━━━━━━━━━━\n🏷️ Tên thành viên: <b>${user.full_name}</b>\n🆔 Telegram ID: <code>${user.id}</code>\n💰 Số dư ví hiện có: <b class="text-emerald-400 font-mono">${user.balance.toLocaleString('vi-VN')} đ</b>\n📈 Tích lũy nạp: <b>${user.total_deposit.toLocaleString('vi-VN')} đ</b>\n👑 Cấp độ sỉ: <b>${user.is_seller ? 'Đại Lý sỉ (Seller)' : 'Thành viên Thường'}</b>`);
+                    addSandboxLog("PROFILE", "Tra cứu thông tin số dư tài khoản");
+                }, 300);
+            }
+            else if (command === '/naptien') {
+                setTimeout(() => {
+                    const randSeed = Math.floor(Math.random() * 90 + 10);
+                    const randomCode = `NAP${user.id}x${randSeed}`;
+                    
+                    const instructions = `💳 <b>HƯỚNG DẪN CHUYỂN KHOẢN VÍ TỰ ĐỘNG</b>\n━━━━━━━━━━━━━━━━━━━━\nĐể hệ thống tự động nhận dạng giao dịch và cộng tiền ngay, vui lòng chuyển khoản đúng nội dung:\n\n🏦 Ngân hàng: <b>BAC A BANK</b> (BIN: <code>${BANK_CONFIG.BIN}</code>)\n💳 Số tài khoản: <code>${BANK_CONFIG.ACCOUNT_NO}</code>\n👤 Chủ tài khoản: <b>${BANK_CONFIG.ACCOUNT_NAME}</b>\n\n💵 Số tiền nạp: <b>Tối thiểu 1,000 đ</b>\n📝 Cú pháp bắt buộc:<br><code class="text-amber-300 font-mono font-bold bg-slate-950 px-2 py-0.5 rounded select-all">${randomCode}</code>\n\n⚠️ <i>Bot sẽ quét sao kê và tự động cộng ví trong vòng 1-2 phút sau khi chuyển khoản thành công.</i>`;
+                    appendBotChatMessage(instructions);
+                    addSandboxLog("DEPOSIT_WIDGET", "Lấy hóa đơn nạp qua ngân hàng");
+                }, 300);
+            }
+        }
+
+        function sandboxTriggerCategory(category) {
+            if (is_maintenance) {
+                appendBotChatMessage(`⚙️ <b>HỆ THỐNG ĐANG BẢO TRÌ</b>\n━━━━━━━━━━━━━━━━━━━━\nKhông thể xem danh mục do hệ thống đang bảo trì.`);
+                return;
+            }
+
+            appendUserChatMessage(`Xem Danh mục: ${category === 'MENU_HACK' ? '🧬 Menu Hack VIP' : '💎 Nạp Kim Cương FF'}`);
+            addSandboxLog("CATEGORY", `Mở danh mục ${category}`);
+            currentSandboxCategory = category;
+
+            setTimeout(() => {
+                const list = db_packages.filter(p => p.category === category);
+                let html = `<b>📋 DANH SÁCH SẢN PHẨM SẴN CÓ</b>\n━━━━━━━━━━━━━━━━━━━━\n`;
+                
+                list.forEach(pkg => {
+                    // Xem thử user có giá sỉ riêng không
+                    const sPrice = db_seller_prices.find(sp => sp.seller_id === activeSandboxUserId && sp.package_id === pkg.package_id);
+                    const finalPrice = sPrice ? sPrice.custom_price : pkg.price;
+                    const displaySPrice = sPrice ? ` <span class="text-[9px] text-amber-400 font-bold">[Ưu đãi Sỉ]</span>` : '';
+
+                    html += `📦 <b>${pkg.package_name}</b>\n`;
+                    html += `🏷️ Mã gói: <code>${pkg.package_id}</code>\n`;
+                    html += `💵 Giá mua: <b>${finalPrice.toLocaleString('vi-VN')} đ</b>${displaySPrice}\n`;
+                    html += `ℹ️ ${pkg.description}\n`;
+                    html += `👉 <button onclick="sandboxOrderPackage('${pkg.package_id}')" class="px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-[10px] font-bold text-white rounded mt-1.5 mb-3.5 transition">CHỌN MUA NGAY</button>\n\n`;
+                });
+
+                appendBotChatMessage(html);
+            }, 300);
+        }
+
+        function sandboxOrderPackage(packageId) {
+            const user = db_users.find(u => u.id === activeSandboxUserId);
+            const pkg = db_packages.find(p => p.package_id === packageId);
+            if (!user || !pkg) return;
+
+            // Xác định giá mua cuối cùng (nếu sỉ thì ưu đãi sỉ)
+            const sPrice = db_seller_prices.find(sp => sp.seller_id === user.id && sp.package_id === pkg.package_id);
+            let price = sPrice ? sPrice.custom_price : pkg.price;
+
+            // Chiết khấu 5% cho thành viên thường khi nạp game
+            const isGameNap = pkg.category === 'NAP_THE';
+            if (isGameNap && !sPrice) {
+                price = Math.round(price * 0.95);
+            }
+
+            if (user.balance < price) {
+                appendBotChatMessage(`❌ <b>SỐ DƯ VÍ KHÔNG ĐỦ</b>\n━━━━━━━━━━━━━━━━━━━━\nVí của bạn hiện tại không đủ số dư để thanh toán sản phẩm <b>${pkg.package_name}</b>.\n\n💵 Trị giá: <b>${price.toLocaleString('vi-VN')} đ</b>\n💰 Số dư hiện có: <b class="text-rose-400 font-mono">${user.balance.toLocaleString('vi-VN')} đ</b>\n\n👉 <i>Vui lòng thực hiện chuyển khoản nạp tiền vào ví.</i>`);
+                addSandboxLog("ORDER_FAIL", "Không đủ số dư ví.");
+                return;
+            }
+
+            if (pkg.category === 'MENU_HACK') {
+                // TỰ ĐỘNG XUẤT KEY KHÔNG CẦN CHỜ DUYỆT NẾU KHO CÒN KEY
+                const availableKeyIdx = db_keys.findIndex(k => k.package_id === pkg.package_id && k.status === 'unused');
+                
+                if (availableKeyIdx !== -1) {
+                    const keyObj = db_keys[availableKeyIdx];
+                    
+                    user.balance -= price;
+                    
+                    keyObj.status = 'used';
+                    keyObj.used_by = user.id;
+                    keyObj.used_at = new Date().toISOString().replace('T', ' ').substring(0, 19);
+
+                    appendBotChatMessage(`✅ <b>XUẤT KEY THÀNH CÔNG (TỰ ĐỘNG)</b>\n━━━━━━━━━━━━━━━━━━━━\n🎉 Cảm ơn quý khách! Key bản quyền đã xuất kho thành công:\n\n📦 Gói cước: <b>${pkg.package_name}</b>\n🔑 Mã Code kích hoạt:\n<code class="text-emerald-400 font-mono font-bold select-all bg-slate-950 p-2 rounded border border-slate-800/80 block mt-1.5">${keyObj.license_key}</code>\n\n💵 Đã trừ: <b>-${price.toLocaleString('vi-VN')} đ</b>\n💰 Số dư ví còn lại: <b>${user.balance.toLocaleString('vi-VN')} đ</b>`);
+                    
+                    addSandboxLog("ORDER_AUTO_OK", `Tự động xuất key: ${keyObj.license_key}`);
+                    appendLiveLog("AUTO_DISPATCH", `Thành viên ${user.full_name} vừa tự mua tự động Key gói ${pkg.package_name}. Trừ ${price}đ`);
+                    sendNotificationToAllAdmins(`Thành viên <b>${user.full_name}</b> vừa mua tự động thành công gói 🧬 <b>${pkg.package_name}</b>.`);
+                } else {
+                    // Kho hết key -> Chuyển về hàng chờ quản trị viên duyệt thủ công
+                    user.balance -= price;
+                    const nextOrderId = db_orders.length + 1;
+                    const randomOrderCode = `PAY17202${Math.floor(Math.random()*900000+100000)}`;
+                    const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 19);
+
+                    db_orders.push({
+                        order_id: nextOrderId,
+                        user_id: user.id,
+                        package_id: pkg.package_id,
+                        game_username: "MENU_HACK",
+                        random_code: randomOrderCode,
+                        status: "pending_key",
+                        created_at: nowStr
+                    });
+
+                    appendBotChatMessage(`⏳ <b>KHO HẾT KEY SẴN CÓ</b>\n━━━━━━━━━━━━━━━━━━━━\nTài khoản ví của quý khách đã bị tạm trừ tiền. Giao dịch mua gói <b>${pkg.package_name}</b> đã được gửi về quản trị viên nạp kho và cấp Key thủ công cho bạn.\n\n🧾 Mã đơn hàng: <code>#${nextOrderId}</code>\n💵 Tạm trừ: <b>-${price.toLocaleString('vi-VN')} đ</b>\n💰 Số dư ví còn lại: <b>${user.balance.toLocaleString('vi-VN')} đ</b>`);
+                    
+                    addSandboxLog("ORDER_QUEUED_KEY", "Mã key trong kho rỗng. Đã chuyển đơn hàng về hàng chờ duyệt.");
+                    appendLiveLog("ERR_KEY_EMPTY", `Khách ID ${user.id} mua ${pkg.package_id} nhưng hết key. Đã lưu hàng chờ duyệt.`);
+                    
+                    sendNotificationToAllAdmins(`🚨 [KHO HẾT KEY] Khách hàng <b>${user.full_name}</b> vừa mua gói ${pkg.package_name} nhưng kho rỗng! Vui lòng nạp key.`);
+                }
+            } else {
+                // ĐƠN NẠP KIM CƯƠNG TRỰC TIẾP QUA ID GAME -> GỬI THÔNG BÁO CHỜ DUYỆT CHO TẤT CẢ ADMIN
+                const playerUid = prompt(`Nhập ID Tài Khoản Game FreeFire cần nạp Gói ${pkg.package_name}:`, "123456789");
+                if (!playerUid) {
+                    addSandboxLog("ORDER_CANCEL", "Hủy nạp ID game.");
+                    return;
+                }
+
+                user.balance -= price;
+                const nextOrderId = db_orders.length + 1;
+                const randomOrderCode = `PAY17202${Math.floor(Math.random()*900000+100000)}`;
+                const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 19);
+
+                db_orders.push({
+                    order_id: nextOrderId,
+                    user_id: user.id,
+                    package_id: pkg.package_id,
+                    game_username: playerUid,
+                    random_code: randomOrderCode,
+                    status: "pending",
+                    created_at: nowStr
+                });
+
+                appendBotChatMessage(`⏳ <b>LỆNH NẠP GAME ĐÃ ĐƯỢC GỬI</b>\n━━━━━━━━━━━━━━━━━━━━\nYêu cầu nạp kim cương FreeFire đã được gửi thành công đến Quản trị viên:\n\n📦 Gói mua: <b>${pkg.package_name}</b>\n🎮 ID Game thụ hưởng: <b>${playerUid}</b>\n🧾 Mã đơn hàng: <code>#${nextOrderId}</code>\n\n💵 Tiền thanh toán: <b>${price.toLocaleString('vi-VN')} đ</b>\n💰 Số dư ví còn lại: <b>${user.balance.toLocaleString('vi-VN')} đ</b>\n\n⏳ <i>Vui lòng giữ kết nối, Admin đang duyệt kim cương cho bạn ngay lập tức...</i>`);
+                
+                addSandboxLog("ORDER_SUBMITTED", `Yêu cầu nạp game thành công cho ID FF ${playerUid}`);
+                appendLiveLog("ORDER_SUBMIT", `Khách ${user.full_name} nạp gói ${pkg.package_id} cho ID Game: ${playerUid}`);
+
+                sendNotificationToAllAdmins(`🚨 [ĐƠN CHỜ DUYỆT] Khách hàng <b>${user.full_name}</b> vừa yêu cầu nạp game gói <b>${pkg.package_name}</b> cho ID Game: <b>${playerUid}</b>.`);
+            }
+
+            updateSandboxUserInfo();
+            updateAllStats();
+            renderOrdersTab();
+        }
+
+
+        /* ==================================================
+          STREAMING_CHUNK:Initializing ChartJS, rendering initial state and starting loop...
+          ==================================================
+        */
+        window.onload = function() {
+            document.getElementById('welcome-msg-editor').value = start_msg_template;
+
+            // Tính toán counters & render stats
+            updateAllStats();
+            initOverviewCharts();
+
+            // Khởi tạo live logs
+            appendLiveLog("SYS_INIT", "Premium Administration Console v18.6 has loaded.");
+            appendLiveLog("DATABASE", "Tải thành công các mô-đun kết nối cơ sở dữ liệu users và sỉ.");
+            appendLiveLog("PORT_API", "Trình lắng nghe API VietQR hoạt động ổn định trên cổng mã hóa.");
+
+            // Chu kỳ giả lập traffic log tự động sau mỗi 15 giây
+            setInterval(() => {
+                if(Math.random() > 0.5) {
+                    triggerSimulateLog();
+                }
+            }, 15000);
+        }
+    </script>
+
+</body>
+</html>
